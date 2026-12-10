@@ -1,0 +1,101 @@
+# SettledHub: mobile app (Flutter)
+
+Android and iOS app for [settledhub.com](https://settledhub.com), migrated from
+[`frontend-settledhub`](https://github.com/arokha-global/frontend-settledhub) (Next.js).
+It talks to the same NestJS API ([`backend-settledhub`](https://github.com/arokha-global/backend-settledhub)).
+It uses the same stack and folder layout as
+[`app-divinecenter`](https://github.com/arokha-global/app-divinecenter).
+
+## Stack
+
+Same as app-divinecenter:
+
+| Concern | Package |
+| --- | --- |
+| State | `flutter_bloc` (Bloc for auth, Cubits for screens) + `equatable` |
+| Navigation | `go_router` (`StatefulShellRoute.indexedStack` for tabs) |
+| HTTP | `dio` with interceptors (auth, CSRF, error) |
+| Secure tokens | `flutter_secure_storage` |
+| Images | `cached_network_image`, `shimmer` |
+| Tests | `flutter_test`, `bloc_test`, `mocktail` |
+
+## Folder layout
+
+```
+lib/
+  main.dart
+  app/                     App widget, router, route names
+  core/
+    config/                EnvConfig (--dart-define), AppConfig (business constants)
+    constants/             design tokens, colours, copy
+    network/               ApiClient, Dio setup, endpoints, JSON helpers,
+                           session cookie parser, interceptors/
+    session/               SessionEvents (network -> UI "signed out")
+    storage/               SecureStorage (JWT, CSRF), LocalStorage (prefs)
+    theme/  utils/
+  features/
+    auth/                  data/ domain/ presentation/ (bloc, pages, widgets)
+    accommodation/         data/ presentation/ (cubit, pages, widgets)
+    dashboard/             data/ presentation/ (overview, notifications, messages)
+    profile/               data/ presentation/ (profile, edit profile)
+    shell/                 bottom-tab shell
+  shared/                  reusable widgets and models
+  l10n/                    ARB strings (generated into l10n/gen)
+test/                      logic, bloc and widget tests
+```
+
+## Migrated so far (phase 1)
+
+| Website | App | API |
+| --- | --- | --- |
+| `/signin` | Sign in, with "resend verification" when the email is unverified | `POST /auth/callback/credentials` |
+| `/signup`, `/verify-email` | Sign up → check-your-email screen | `POST /auth/signup`, `/auth/verify-email/resend` |
+| `/forgot-password` | Send reset link | `POST /auth/forgot-password` |
+| `/accommodation` | Browse with search, city / rent / bedroom filters, infinite scroll | `GET /v1/accommodation` |
+| `/accommodation/:id` | Gallery, details, save, enquiry form | `GET /v1/accommodation/:id`, `POST …/enquiry`, `/v1/users/me/saved` |
+| `/dashboard` | Greeting, stats, my listings, latest notifications | `/v1/users/me/listings`, `/v1/notifications` |
+| `/dashboard/notifications` | List, mark read / mark all read | `PATCH /v1/notifications/…` |
+| `/dashboard/messages` | Empty state (same as the website; no API yet) | none |
+| `/dashboard/profile` | Profile, edit, sign out | `GET/PATCH /v1/users/me` |
+
+Not migrated yet: jobs, marketplace, events, advisory, loans, local stores,
+airport pickup, car rentals, blog, posting listings, Google sign-in, admin.
+
+## How sign-in works (no backend changes needed)
+
+The backend sends the session JWT only as a cookie (`__Host-sh.session` / `sh.session`).
+Its `JwtAuthGuard` also accepts `Authorization: Bearer`. So the app works like this:
+
+1. It posts credentials and reads the JWT out of `Set-Cookie` (`core/network/session_cookies.dart`).
+2. It stores the JWT in secure storage and sends it as `Bearer` on every call (`AuthInterceptor`).
+3. It satisfies the double-submit CSRF check on writes by sending the same token as the
+   `sh.csrf` cookie and the `x-csrf-token` header. It gets a fresh token and retries once
+   when the server returns a 403 (`CsrfInterceptor`).
+4. There is no refresh token. When the JWT expires, or a protected call returns 401,
+   the app clears the session and returns the user to sign-in with a short message.
+
+Suggested later backend improvement: return `{ token }` in the login body for mobile
+clients and skip CSRF for bearer-authenticated requests. That removes the cookie parsing.
+
+## Getting started
+
+```bash
+git clone https://github.com/arokha-global/settledhub-app
+cd settledhub-app
+scripts/bootstrap.sh          # flutter create (android/ios), pub get, gen-l10n, analyze, test
+flutter run                   # defaults to https://settledhub.com/api
+```
+
+Point at another backend (for example local NestJS on port 5000 from an Android emulator):
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000/api
+```
+
+Release APK: `scripts/build_apk.sh`.
+
+## Before the first store release
+
+- Confirm the app id `com.settledhub.app` (it cannot change after the first Play upload).
+- Add launcher icons (for example with `flutter_launcher_icons`, using `public/android-chrome-512x512.png`).
+- Optional: bundle Nunito (the website font) in `assets/fonts` and set `AppTheme.fontFamily`.

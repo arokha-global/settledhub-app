@@ -1,0 +1,48 @@
+/// Backend paths (relative to EnvConfig.apiBaseUrl, which ends in /api).
+/// Mirrors API.* in frontend-settledhub/src/lib/api.ts.
+class ApiEndpoints {
+  ApiEndpoints._();
+
+  // ----- Auth (backend-settledhub/src/auth/auth.controller.ts) ---------------
+  static const String signup = '/auth/signup';
+  static const String login = '/auth/callback/credentials';
+  static const String signout = '/auth/signout';
+  static const String session = '/auth/session';
+  static const String csrf = '/auth/csrf';
+  static const String forgotPassword = '/auth/forgot-password';
+  static const String resendVerifyEmail = '/auth/verify-email/resend';
+
+  // ----- Current user -------------------------------------------------------
+  static const String me = '/v1/users/me';
+  static const String myListings = '/v1/users/me/listings';
+  static const String mySaved = '/v1/users/me/saved';
+
+  // ----- Accommodation -----------------------------------------------------
+  static const String accommodation = '/v1/accommodation';
+  static String accommodationById(String id) => '/v1/accommodation/$id';
+  static String accommodationEnquiry(String id) => '/v1/accommodation/$id/enquiry';
+
+  // ----- Notifications -----------------------------------------------------
+  static const String notifications = '/v1/notifications';
+  static const String notificationsReadAll = '/v1/notifications/read-all';
+  static String notificationRead(String id) => '/v1/notifications/$id/read';
+
+  /// Writes the backend's CsrfMiddleware does not check (auth.controller exempt list).
+  static const List<String> csrfExempt = [
+    '/auth/signup',
+    '/auth/callback/credentials',
+    '/auth/signout',
+    '/auth/google',
+    '/auth/forgot-password',
+    '/auth/reset-password',
+    '/auth/verify-email',
+    '/auth/csrf',
+    '/health',
+  ];
+
+  static bool isCsrfExempt(String path) =>
+      csrfExempt.any((p) => path == p || path.startsWith('$p/'));
+
+  /// Auth calls never carry the bearer token and never trigger a logout on 401.
+  static bool isAuthPath(String path) => path.startsWith('/auth/') && path != session;
+}

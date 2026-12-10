@@ -1,0 +1,122 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/accommodation/data/models/accommodation_model.dart';
+import '../../features/accommodation/presentation/pages/accommodation_detail_page.dart';
+import '../../features/accommodation/presentation/pages/accommodation_list_page.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/auth/presentation/pages/splash_page.dart';
+import '../../features/auth/presentation/pages/verify_email_page.dart';
+import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/dashboard/presentation/pages/messages_page.dart';
+import '../../features/dashboard/presentation/pages/notifications_page.dart';
+import '../../features/profile/presentation/pages/edit_profile_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/shell/main_shell_page.dart';
+import 'route_names.dart';
+
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
+GoRoute _page(String path, Widget Function(GoRouterState s) build) => GoRoute(
+      path: path,
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (context, state) => build(state),
+    );
+
+/// Re-runs the router's redirect whenever the auth state changes.
+class _AuthRefresh extends ChangeNotifier {
+  _AuthRefresh(Stream<AuthState> stream) {
+    _sub = stream.listen((_) => notifyListeners());
+  }
+  late final StreamSubscription<AuthState> _sub;
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+}
+
+/// Decides where a request for [path] should go given the auth [state].
+/// Accommodation and auth screens are public; everything else needs an account.
+String? authRedirect(AuthState state, Uri uri) {
+  final path = uri.path;
+  final signedIn = state is AuthAuthenticated;
+  final settling = state is AuthInitial || (state is AuthLoading && path == RouteNames.splash);
+  if (settling) return null;
+  if (!signedIn && !RouteNames.isPublicPath(path)) {
+    return RouteNames.signInFrom(uri.toString());
+  }
+  if (signedIn && (path == RouteNames.signIn || path == RouteNames.signUp)) {
+    final from = uri.queryParameters['from'];
+    return from != null && from.startsWith('/') ? from : RouteNames.dashboard;
+  }
+  return null;
+}
+
+/// Built once per app (in App's state) so it is not recreated on rebuilds.
+GoRouter createRouter(AuthBloc auth) => GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: RouteNames.splash,
+      refreshListenable: _AuthRefresh(auth.stream),
+      redirect: (context, state) => authRedirect(auth.state, state.uri),
+      routes: [
+        // ----- Auth -----------------------------------------------------------
+        GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashPage()),
+        GoRoute(
+          path: RouteNames.signIn,
+          builder: (_, s) => LoginPage(from: s.uri.queryParameters['from']),
+        ),
+        GoRoute(path: RouteNames.signUp, builder: (_, _) => const RegisterPage()),
+        GoRoute(
+          path: RouteNames.verifyEmail,
+          builder: (_, s) => VerifyEmailPage(
+            email: s.extra is AuthVerificationSent
+                ? (s.extra as AuthVerificationSent).email
+                : (s.uri.queryParameters['email'] ?? ''),
+          ),
+        ),
+        _page(RouteNames.forgotPassword, (_) => const ForgotPasswordPage()),
+
+        // ----- Tabs -----------------------------------------------------------
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => MainShellPage(shell: shell),
+          branches: [
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: RouteNames.accommodation,
+                builder: (_, _) => const AccommodationListPage(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (_, s) => AccommodationDetailPage(
+                      id: s.pathParameters['id']!,
+                      preview: s.extra is Accommodation ? s.extra as Accommodation : null,
+                    ),
+                  ),
+                ],
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(path: RouteNames.dashboard, builder: (_, _) => const DashboardPage()),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(path: RouteNames.messages, builder: (_, _) => const MessagesPage()),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(path: RouteNames.profile, builder: (_, _) => const ProfilePage()),
+            ]),
+          ],
+        ),
+
+        // ----- Pushed over the tabs -------------------------------------------
+        _page(RouteNames.notifications, (_) => const NotificationsPage()),
+        _page(RouteNames.editProfile, (_) => const EditProfilePage()),
+      ],
+    );

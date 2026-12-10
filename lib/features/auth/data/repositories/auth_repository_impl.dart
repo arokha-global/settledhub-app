@@ -1,0 +1,80 @@
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/interceptors/auth_interceptor.dart';
+import '../../../../core/storage/secure_storage.dart';
+import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../datasources/auth_remote_datasource.dart';
+import '../models/user_model.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  AuthRepositoryImpl([AuthRemoteDataSource? remote, SecureStorage? storage])
+      : _remote = remote ?? AuthRemoteDataSource(),
+        _storage = storage ?? SecureStorage();
+
+  final AuthRemoteDataSource _remote;
+  final SecureStorage _storage;
+
+  @override
+  Future<UserEntity> login({required String email, required String password}) async {
+    final tokens = await _remote.login(email: email, password: password);
+    await _storage.clearSession();
+    await _storage.setAccessToken(tokens.sessionToken);
+    if (tokens.csrfToken != null) await _storage.setCsrfToken(tokens.csrfToken!);
+    try {
+      return await refreshUser();
+    } catch (_) {
+      await _storage.clearSession();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<String> register({
+    required String name,
+    required String email,
+    required String password,
+    String? university,
+  }) =>
+      _remote.register(name: name, email: email, password: password, university: university);
+
+  @override
+  Future<void> resendVerification({required String email}) => _remote.resendVerification(email);
+
+  @override
+  Future<void> forgotPassword({required String email}) => _remote.forgotPassword(email);
+
+  @override
+  Future<UserEntity?> restoreSession() async {
+    final token = await _storage.getAccessToken();
+    if (token == null || token.isEmpty || AuthInterceptor.isExpired(token)) {
+      await _storage.clearSession();
+      return null;
+    }
+    final cached = await _storage.getProfile();
+    if (cached != null) return UserModel.fromJson(cached);
+    try {
+      return await refreshUser();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<UserEntity> refreshUser() async {
+    final json = await _remote.me();
+    if (json == null) throw ApiException('Please sign in again.', statusCode: 401);
+    final user = UserModel.fromJson(json);
+    await _storage.setProfile(user.toJson());
+    return user;
+  }
+
+  @override
+  Future<void> logout() async {
+    try {
+      await _remote.signout();
+    } catch (_) {
+      // Signing out locally is what matters; the JWT simply stops being sent.
+    }
+    await _storage.clearSession();
+  }
+}

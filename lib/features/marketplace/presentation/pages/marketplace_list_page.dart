@@ -103,11 +103,10 @@ class _MarketplaceViewState extends State<_MarketplaceView> {
                 ],
               ),
             ),
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Row(
                 children: [
                   for (final e in [const MapEntry<String?, String>(null, 'All'), ...kMarketplaceCategories.entries])
                     Padding(
@@ -131,8 +130,10 @@ class _MarketplaceViewState extends State<_MarketplaceView> {
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('${state.total} ${state.total == 1 ? 'item' : 'items'}',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(
+                    '${state.total} ${state.total == 1 ? 'item' : 'items'}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
               ),
             Expanded(child: _body(context, state, cubit)),
@@ -174,12 +175,7 @@ class _MarketplaceViewState extends State<_MarketplaceView> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             sliver: SliverGrid.builder(
               itemCount: state.items.length,
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 220,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.6,
-              ),
+              gridDelegate: marketplaceGridDelegate(context),
               itemBuilder: (context, i) {
                 final item = state.items[i];
                 return MarketplaceCard(
@@ -191,7 +187,10 @@ class _MarketplaceViewState extends State<_MarketplaceView> {
           ),
           if (state.hasMore)
             const SliverToBoxAdapter(
-              child: Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
             ),
         ],
       ),
@@ -310,4 +309,15 @@ class _FilterSheetState extends State<_FilterSheet> {
       ),
     );
   }
+}
+
+/// Two-column grid on phones; cards grow taller with the system text size.
+SliverGridDelegate marketplaceGridDelegate(BuildContext context) {
+  final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+  return SliverGridDelegateWithMaxCrossAxisExtent(
+    maxCrossAxisExtent: 220,
+    mainAxisSpacing: 12,
+    crossAxisSpacing: 12,
+    childAspectRatio: 0.6 / scale.clamp(1.0, 2.2),
+  );
 }

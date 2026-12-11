@@ -97,11 +97,10 @@ class _JobsListViewState extends State<_JobsListView> {
           ),
           BlocBuilder<JobsListCubit, JobsListState>(
             buildWhen: (a, b) => a.filters.jobType != b.filters.jobType,
-            builder: (context, state) => SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+            builder: (context, state) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Row(
                 children: [
                   for (final entry in [const MapEntry<String?, String>(null, 'All'), ...kJobTypes.entries])
                     Padding(
@@ -123,9 +122,7 @@ class _JobsListViewState extends State<_JobsListView> {
           ),
           const SizedBox(height: 4),
           Expanded(
-            child: BlocBuilder<JobsListCubit, JobsListState>(
-              builder: (context, state) => _body(context, state, cubit),
-            ),
+            child: BlocBuilder<JobsListCubit, JobsListState>(builder: (context, state) => _body(context, state, cubit)),
           ),
         ],
       ),
@@ -165,10 +162,16 @@ class _JobsListViewState extends State<_JobsListView> {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
           if (i >= state.items.length) {
-            return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()));
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            );
           }
           final job = state.items[i];
-          return JobCard(job: job, onTap: () => context.push(RouteNames.jobDetailPath(job.id), extra: job));
+          return JobCard(
+            job: job,
+            onTap: () => context.push(RouteNames.jobDetailPath(job.id), extra: job),
+          );
         },
       ),
     );

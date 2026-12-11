@@ -26,18 +26,17 @@ class AccommodationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(aspectRatio: 16 / 10, child: ListingImage(url: item.coverImage)),
+            AspectRatio(
+              aspectRatio: 16 / 10,
+              child: ListingImage(url: item.coverImage),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (badges.isNotEmpty)
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: badges.map((b) => _Badge(b)).toList(),
-                    ),
+                    Wrap(spacing: 6, runSpacing: 6, children: badges.map((b) => _Badge(b)).toList()),
                   const SizedBox(height: 8),
                   Text(item.title, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
                   if (item.locationLabel.isNotEmpty) ...[
@@ -47,22 +46,36 @@ class AccommodationCard extends StatelessWidget {
                         const Icon(Icons.place_outlined, size: 16, color: AppColors.textTertiary),
                         const SizedBox(width: 4),
                         Expanded(
-                          child: Text(item.locationLabel,
-                              style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            item.locationLabel,
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
                   ],
                   const SizedBox(height: 10),
-                  Row(
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 4,
                     children: [
                       Text(
                         Formatters.perWeek(item.rentPerWeek),
-                        style: theme.textTheme.titleMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      const Spacer(),
-                      if (item.bedrooms != null) _Fact(Icons.bed_outlined, '${item.bedrooms}'),
-                      if (item.bathrooms != null) _Fact(Icons.bathtub_outlined, '${item.bathrooms}'),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (item.bedrooms != null) _Fact(Icons.bed_outlined, '${item.bedrooms}', 'bedrooms'),
+                          if (item.bathrooms != null) _Fact(Icons.bathtub_outlined, '${item.bathrooms}', 'bathrooms'),
+                        ],
+                      ),
                     ],
                   ),
                 ],
@@ -102,24 +115,35 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(999)),
+    child: Text(
+      text,
+      style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact(this.icon, this.text);
+  const _Fact(this.icon, this.text, this.label);
   final IconData icon;
   final String text;
+  final String label;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: Row(children: [
+  Widget build(BuildContext context) => Semantics(
+    label: '$text $label',
+    excludeSemantics: true,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Icon(icon, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: 4),
           Text(text, style: Theme.of(context).textTheme.bodyMedium),
-        ]),
-      );
+        ],
+      ),
+    ),
+  );
 }

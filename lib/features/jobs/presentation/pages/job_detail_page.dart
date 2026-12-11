@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../shared/widgets/detail_widgets.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/config/app_config.dart';
@@ -74,8 +74,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           IconButton(
             tooltip: 'Open on website',
             icon: const Icon(Icons.open_in_new),
-            onPressed: () => launchUrl(Uri.parse('${AppConfig.websiteUrl}/jobs/${job.id}'),
-                mode: LaunchMode.externalApplication),
+            onPressed: () => openExternal(context, Uri.parse('${AppConfig.websiteUrl}/jobs/${job.id}')),
           ),
           SaveButton(type: SavedType.job, id: job.id, returnTo: RouteNames.jobDetailPath(job.id)),
         ],

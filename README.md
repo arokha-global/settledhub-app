@@ -120,6 +120,11 @@ Notes from the migration:
   accommodation endpoint for every module, and its "Pending" filter sends `PENDING`,
   missing `PENDING_REVIEW`; the app filters on the device instead. With no module
   filter the API returns at most 50 listings per module.
+- Polish: every list and detail screen has pull-to-refresh, an error state with Retry,
+  an empty state and a loading skeleton. Icon buttons carry tooltips (screen-reader
+  labels). System text size is respected, not clamped; `test/text_scaling_test.dart` renders
+  the list cards at 200% on a 360 px phone. Links to settledhub.com open in a browser tab
+  so verified App Links cannot loop back into the app.
 - Posting: same fields, options and payload as the website's create forms. New listings
   go in as `PENDING_REVIEW`; edits leave the status alone, as the website does, so an
   edited live listing stays live without another review. Photos upload one by one

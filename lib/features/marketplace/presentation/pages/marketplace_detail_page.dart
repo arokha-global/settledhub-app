@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../shared/widgets/detail_widgets.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/config/app_config.dart';
@@ -55,7 +55,7 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
   }
 
   Future<void> _open(Uri uri) async {
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final ok = await launchExternal(uri);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open that on this phone')));
     }
@@ -76,7 +76,9 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
     // The list payload has no contact fields; wait for the full item before offering them.
     final contactReady = !_loading || item.hasContact;
     return Scaffold(
-      body: CustomScrollView(
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
@@ -145,6 +147,7 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

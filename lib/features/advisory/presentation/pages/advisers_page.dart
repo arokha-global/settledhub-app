@@ -238,6 +238,8 @@ class AdviserCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = adviser;
     final theme = Theme.of(context);
+    final rate = Text(a.rateLabel, style: theme.textTheme.titleSmall?.copyWith(color: AppColors.primary));
+    final largeText = MediaQuery.textScalerOf(context).scale(10) > 13;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -271,6 +273,7 @@ class AdviserCard extends StatelessWidget {
                       ],
                     ),
                     Text(a.professionalRole, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    if (largeText) rate,
                     if (a.locationLabel.isNotEmpty)
                       Text(
                         a.locationLabel,
@@ -290,8 +293,7 @@ class AdviserCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(a.rateLabel, style: theme.textTheme.titleSmall?.copyWith(color: AppColors.primary)),
+              if (!largeText) ...[const SizedBox(width: 8), rate],
             ],
           ),
         ),

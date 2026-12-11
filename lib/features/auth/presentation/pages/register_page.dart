@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../shared/widgets/detail_widgets.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/config/app_config.dart';
@@ -54,7 +54,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   TapGestureRecognizer _link(String url) =>
-      TapGestureRecognizer()..onTap = () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      TapGestureRecognizer()..onTap = () => launchExternal(Uri.parse(url));
 
   @override
   Widget build(BuildContext context) {

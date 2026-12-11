@@ -131,11 +131,10 @@ class PagedBrowseViewState<T, F> extends State<PagedBrowseView<T, F>> {
               ),
             ),
             if (widget.chips.isNotEmpty)
-              SizedBox(
-                height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: Row(
                   children: [
                     for (final c in widget.chips)
                       Padding(

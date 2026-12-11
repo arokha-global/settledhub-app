@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../shared/widgets/detail_widgets.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/config/app_config.dart';
@@ -115,7 +115,9 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
     }
     final theme = Theme.of(context);
     return Scaffold(
-      body: CustomScrollView(
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
@@ -124,10 +126,7 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
               IconButton(
                 tooltip: 'Open on website',
                 icon: const Icon(Icons.open_in_new),
-                onPressed: () => launchUrl(
-                  Uri.parse(AppConfig.accommodationUrl(item.id)),
-                  mode: LaunchMode.externalApplication,
-                ),
+                onPressed: () => openExternal(context, Uri.parse(AppConfig.accommodationUrl(item.id))),
               ),
               IconButton(
                 tooltip: _saved ? 'Remove from saved' : 'Save',
@@ -203,6 +202,7 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
             ),
           ),
         ],
+      ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(

@@ -32,7 +32,12 @@ class JobCard extends StatelessWidget {
                   children: [
                     Text(job.title, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
                     if (job.companyName != null)
-                      Text(job.companyName!, style: theme.textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        job.companyName!,
+                        style: theme.textTheme.bodyMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
@@ -43,24 +48,34 @@ class JobCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Row(
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (job.locationLabel.isNotEmpty) ...[
-                          const Icon(Icons.place_outlined, size: 15, color: AppColors.textTertiary),
-                          const SizedBox(width: 3),
-                          Flexible(
-                            child: Text(job.locationLabel,
-                                style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        if (job.locationLabel.isNotEmpty)
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                const WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Icon(Icons.place_outlined, size: 15, color: AppColors.textTertiary),
+                                ),
+                                TextSpan(text: ' ${job.locationLabel}'),
+                              ],
+                            ),
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(width: 10),
-                        ],
                         if (salary != null)
-                          Text(salary,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                              )),
-                        const Spacer(),
+                          Text(
+                            salary,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         Text(Formatters.relative(job.createdAt), style: theme.textTheme.bodySmall),
                       ],
                     ),
@@ -83,15 +98,15 @@ class CompanyAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-        child: Text(
-          Formatters.initials(name),
-          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: size * 0.34),
-        ),
-      );
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
+    child: Text(
+      Formatters.initials(name),
+      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: size * 0.34),
+    ),
+  );
 }
 
 enum ChipTone { brand, success, warning }
@@ -112,7 +127,10 @@ class JobChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(text, style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700)),
+      child: Text(
+        text,
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }

@@ -12,6 +12,8 @@ import '../../../saved/presentation/widgets/save_button.dart';
 import '../../data/models/car_listing.dart';
 import '../../data/repositories/car_rentals_repository.dart';
 import 'car_rentals_page.dart';
+import '../../../messages/data/messages_models.dart';
+import '../../../messages/presentation/widgets/message_parts.dart';
 
 /// Car listing (website: /car-rentals/:id). Contact goes straight to the seller
 /// by email or phone, as on the website.
@@ -249,6 +251,14 @@ class _CarDetailPageState extends State<CarDetailPage> {
               )
             else
               const DetailLine(icon: Icons.mail_outline, text: 'Email not provided'),
+            const SizedBox(height: 10),
+            MessageOwnerButton(
+              module: MessageModule.carRentals,
+              listingId: car.id,
+              ownerId: car.ownerId,
+              listingTitle: car.detailTitle,
+              returnPath: RouteNames.carDetailPath(car.id),
+            ),
           ],
         ),
       ),

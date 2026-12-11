@@ -11,6 +11,8 @@ import '../../../saved/data/repositories/saved_repository.dart';
 import '../../../saved/presentation/widgets/save_button.dart';
 import '../../data/models/event_model.dart';
 import '../../data/repositories/events_repository.dart';
+import '../../../messages/data/messages_models.dart';
+import '../../../messages/presentation/widgets/message_parts.dart';
 
 /// Event (website: /events/:id). Like the website there is no RSVP or checkout:
 /// "For Passes and more Info" lists the organiser's phone, WhatsApp and links.
@@ -251,6 +253,14 @@ class _EventDetailPageState extends State<EventDetailPage> {
               label: Text(link.label, overflow: TextOverflow.ellipsis),
             ),
           ),
+        MessageOwnerButton(
+          module: MessageModule.events,
+          listingId: event.id,
+          ownerId: event.ownerId,
+          listingTitle: event.title,
+          returnPath: RouteNames.eventDetailPath(event.id),
+          label: 'Message the organiser',
+        ),
       ],
     );
   }

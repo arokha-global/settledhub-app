@@ -7,6 +7,7 @@ import '../../../../app/routes/route_names.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../../platform_settings/presentation/public_settings_cubit.dart';
 import '../../data/onboarding_models.dart';
 import '../cubit/onboarding_cubit.dart';
@@ -35,6 +36,7 @@ class _OnboardingView extends StatelessWidget {
       messenger.showSnackBar(SnackBar(content: Text(s.message ?? '')));
       try {
         context.read<AuthBloc>().add(const AuthUserRefreshRequested());
+        context.read<DashboardCubit>().load();
       } catch (_) {}
       context.go(RouteNames.dashboard);
     } else if (s.status == OnboardingStatus.ready && s.message != null && s.saving == null) {

@@ -8,6 +8,7 @@ import '../core/theme/theme_cubit.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../features/messages/presentation/cubit/messages_cubits.dart';
 import '../features/platform_settings/presentation/availability_pages.dart';
 import '../features/platform_settings/presentation/public_settings_cubit.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -73,6 +74,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         BlocProvider.value(value: _theme),
         BlocProvider.value(value: _settings),
         BlocProvider(create: (_) => DashboardCubit()),
+        BlocProvider(create: (_) => UnreadMessagesCubit()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, mode) => MaterialApp.router(

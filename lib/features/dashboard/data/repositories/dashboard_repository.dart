@@ -2,6 +2,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/json.dart';
 import '../models/dashboard_models.dart';
+import '../models/overview_models.dart';
 
 /// Signed-in data for the dashboard: own listings, saved count, notifications.
 class DashboardRepository {
@@ -30,6 +31,12 @@ class DashboardRepository {
     final body = await _api.get(ApiEndpoints.notifications, query: {'limit': 50});
     return J.maps(J.unwrap(body)).map(AppNotification.fromJson).toList();
   }
+
+  Future<DashboardOverview> overview() async =>
+      DashboardOverview.fromJson(J.map(J.unwrap(await _api.get(ApiEndpoints.dashboardOverview))));
+
+  Future<int> unreadCount() async =>
+      J.integer(J.map(J.unwrap(await _api.get(ApiEndpoints.notificationsUnread)))['count']);
 
   Future<void> markRead(String id) => _api.patch(ApiEndpoints.notificationRead(id));
 

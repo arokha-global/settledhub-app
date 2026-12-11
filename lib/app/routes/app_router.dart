@@ -18,8 +18,6 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
-import '../../features/dashboard/presentation/pages/messages_page.dart';
-import '../../features/dashboard/presentation/pages/notifications_page.dart';
 import '../../features/car_rentals/data/models/car_listing.dart';
 import '../../features/car_rentals/presentation/pages/car_detail_page.dart';
 import '../../features/car_rentals/presentation/pages/car_rentals_page.dart';
@@ -31,6 +29,10 @@ import '../../features/blog/presentation/pages/blog_list_page.dart';
 import '../../features/blog/presentation/pages/blog_post_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
 import '../../features/my_listings/presentation/pages/my_listings_page.dart';
+import '../../features/messages/presentation/pages/inbox_page.dart';
+import '../../features/messages/presentation/pages/thread_page.dart';
+import '../../features/notifications/presentation/notification_prefs_page.dart';
+import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/onboarding/data/onboarding_models.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/platform_settings/data/public_settings.dart';
@@ -215,8 +217,13 @@ GoRouter createRouter(AuthBloc auth, PublicSettingsCubit settings) => GoRouter(
           RouteNames.onboarding,
           (s) => OnboardingPage(startAt: OnboardingStep.fromQuery(s.uri.queryParameters['step'])),
         ),
-        _page(RouteNames.messages, (_) => const MessagesPage()),
+        _page(RouteNames.messages, (s) {
+          final thread = s.uri.queryParameters['thread'];
+          return thread == null || thread.isEmpty ? const InboxPage() : ThreadPage(threadId: thread);
+        }),
+        _page('${RouteNames.messages}/:id', (s) => ThreadPage(threadId: s.pathParameters['id']!)),
         _page(RouteNames.notifications, (_) => const NotificationsPage()),
+        _page(RouteNames.notificationPrefs, (_) => const NotificationPrefsPage()),
         _page(RouteNames.editProfile, (_) => const EditProfilePage()),
         _page(RouteNames.saved, (_) => const SavedPage()),
         _page(RouteNames.myListings, (_) => const MyListingsPage()),

@@ -11,11 +11,14 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../explore/presentation/pages/explore_page.dart';
 import '../../data/models/dashboard_models.dart';
 import '../cubit/dashboard_cubit.dart';
+import '../../../messages/presentation/cubit/messages_cubits.dart';
+import '../../../notifications/presentation/notification_links.dart';
 import '../../../onboarding/data/onboarding_repository.dart';
 import '../../../platform_settings/data/public_settings.dart';
 import '../../../platform_settings/presentation/public_settings_cubit.dart';
 import '../widgets/listing_status_badge.dart';
 import '../widgets/notification_bell.dart';
+import '../widgets/profile_completeness_card.dart';
 
 /// Dashboard overview (website: /dashboard): greeting, stats, my listings, latest notifications.
 class DashboardPage extends StatefulWidget {
@@ -37,6 +40,18 @@ class _DashboardPageState extends State<DashboardPage> {
     super.initState();
     context.read<DashboardCubit>().load();
     _checkOnboarding();
+    _refreshUnread();
+  }
+
+  void _refreshUnread() {
+    try {
+      context.read<UnreadMessagesCubit>().refresh();
+    } catch (_) {}
+  }
+
+  Future<void> _openMessages() async {
+    await context.push(RouteNames.messages);
+    if (mounted) _refreshUnread();
   }
 
   Future<void> _checkOnboarding() async {
@@ -65,10 +80,16 @@ class _DashboardPageState extends State<DashboardPage> {
         title: const Text('Dashboard'),
         actions: [
           const ExploreButton(),
-          IconButton(
-            tooltip: 'Messages',
-            onPressed: () => context.push(RouteNames.messages),
-            icon: const Icon(Icons.chat_bubble_outline),
+          BlocBuilder<UnreadMessagesCubit, int>(
+            builder: (context, unread) => IconButton(
+              tooltip: unread > 0 ? 'Messages, $unread unread' : 'Messages',
+              onPressed: _openMessages,
+              icon: Badge(
+                isLabelVisible: unread > 0,
+                label: Text(unread > 99 ? '99+' : '$unread'),
+                child: const Icon(Icons.chat_bubble_outline),
+              ),
+            ),
           ),
           const NotificationBell(),
           const SizedBox(width: 4),
@@ -111,6 +132,10 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                   ],
                 ),
+                if (state.overview != null && state.overview!.missing.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  ProfileCompletenessCard(overview: state.overview!),
+                ],
                 const SizedBox(height: 24),
                 const _QuickActions(),
                 const SizedBox(height: 24),
@@ -134,7 +159,15 @@ class _DashboardPageState extends State<DashboardPage> {
                 else
                   ...state.notifications
                       .take(3)
-                      .map((n) => NotificationTile(notification: n, onTap: () => cubit.markRead(n))),
+                      .map(
+                        (n) => NotificationTile(
+                          notification: n,
+                          onTap: () {
+                            cubit.markRead(n);
+                            openNotificationLink(context, n.link);
+                          },
+                        ),
+                      ),
               ],
             ),
           );
@@ -207,7 +240,10 @@ class _QuickActions extends StatelessWidget {
       children: [
         if (on(PlatformModule.accommodation))
           action(Icons.home_work_outlined, 'Find a place', () => context.go(RouteNames.accommodation)),
-        action(Icons.chat_bubble_outline, 'Messages', () => context.push(RouteNames.messages)),
+        action(Icons.chat_bubble_outline, 'Messages', () async {
+          await context.push(RouteNames.messages);
+          if (context.mounted) context.read<UnreadMessagesCubit>().refresh();
+        }),
         if (on(PlatformModule.jobs)) action(Icons.work_outline, 'Find a job', () => context.go(RouteNames.jobs)),
         if (on(PlatformModule.marketplace))
           action(Icons.storefront_outlined, 'Buy & sell', () => context.go(RouteNames.marketplace)),

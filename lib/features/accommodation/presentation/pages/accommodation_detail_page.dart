@@ -13,6 +13,8 @@ import '../../data/models/accommodation_model.dart';
 import '../../data/repositories/accommodation_repository.dart';
 import '../widgets/accommodation_card.dart';
 import '../widgets/enquiry_sheet.dart';
+import '../../../messages/data/messages_models.dart';
+import '../../../messages/presentation/widgets/message_parts.dart';
 
 /// Listing detail + enquiry (website: /accommodation/:id).
 class AccommodationDetailPage extends StatefulWidget {
@@ -216,10 +218,24 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            onPressed: () => _enquire(item),
-            icon: const Icon(Icons.mail_outline),
-            label: Text(_signedIn ? 'Send enquiry' : 'Sign in to enquire'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                onPressed: () => _enquire(item),
+                icon: const Icon(Icons.mail_outline),
+                label: Text(_signedIn ? 'Send enquiry' : 'Sign in to enquire'),
+              ),
+              const SizedBox(height: 8),
+              MessageOwnerButton(
+                module: MessageModule.accommodation,
+                listingId: item.id,
+                ownerId: item.ownerId,
+                listingTitle: item.title,
+                returnPath: RouteNames.accommodationDetailPath(item.id),
+              ),
+            ],
           ),
         ),
       ),

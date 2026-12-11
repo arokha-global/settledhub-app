@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/routes/route_names.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/detail_widgets.dart';
+import '../../../messages/data/messages_models.dart';
+import '../../../messages/presentation/widgets/message_parts.dart';
 import '../../data/models/adviser.dart';
 import '../../data/repositories/advisory_repository.dart';
 import 'advisers_page.dart';
@@ -164,6 +167,15 @@ class _AdviserDetailPageState extends State<AdviserDetailPage> {
                 )
               else
                 const Text('Contact details not provided.'),
+              const SizedBox(height: 10),
+              MessageOwnerButton(
+                module: MessageModule.advisory,
+                listingId: a.id,
+                ownerId: a.ownerId,
+                listingTitle: a.displayName,
+                returnPath: RouteNames.adviserDetailPath(a.id),
+                label: 'Message the adviser',
+              ),
             ],
             if (_related.isNotEmpty) ...[
               const SectionTitle('Related Advisers'),

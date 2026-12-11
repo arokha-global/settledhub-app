@@ -55,6 +55,7 @@ const int kCarMaxMileage = 150000;
 class CarListing extends Equatable {
   const CarListing({
     required this.id,
+    this.ownerId,
     this.listingType,
     this.make = '',
     this.model = '',
@@ -87,6 +88,9 @@ class CarListing extends Equatable {
   });
 
   final String id;
+
+  /// Listing owner's user id (populated or plain `userId`), for Message the owner.
+  final String? ownerId;
   final String? listingType;
   final String make;
   final String model;
@@ -166,6 +170,7 @@ class CarListing extends Equatable {
 
     return CarListing(
       id: J.id(json['_id'] ?? json['id']),
+      ownerId: J.refId(json['userId']),
       listingType: J.strOrNull(json['listingType']),
       make: J.str(json['make']),
       model: J.str(json['model']),

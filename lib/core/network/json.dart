@@ -77,6 +77,12 @@ class J {
   }
 
   /// The `data` of a `{ data: ... }` envelope, or the body itself.
+  /// Id of a reference that may be a plain id or a populated document.
+  static String? refId(dynamic v) {
+    if (v is Map) return strOrNull(v['_id'] ?? v['id']);
+    return strOrNull(v);
+  }
+
   static dynamic unwrap(dynamic body) {
     if (body is Map && body.containsKey('data')) return body['data'];
     return body;

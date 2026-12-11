@@ -18,6 +18,13 @@ class ApiEndpoints {
   // ----- Current user -------------------------------------------------------
   static const String me = '/v1/users/me';
   static const String onboarding = '/v1/users/me/onboarding';
+
+  // ----- Messages (qa) --------------------------------------------------------
+  static const String messageThreads = '/v1/messages/threads';
+  static const String messagesUnread = '/v1/messages/unread-count';
+  static String messageThread(String id) => '/v1/messages/threads/$id';
+  static String threadMessages(String id) => '/v1/messages/threads/$id/messages';
+  static String threadRead(String id) => '/v1/messages/threads/$id/read';
   static const String myListings = '/v1/users/me/listings';
   static const String mySaved = '/v1/users/me/saved';
 
@@ -66,7 +73,10 @@ class ApiEndpoints {
 
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
+  static const String dashboardOverview = '/v1/dashboard/overview';
   static const String notificationsReadAll = '/v1/notifications/read-all';
+  static const String notificationsUnread = '/v1/notifications/unread-count';
+  static const String notificationPrefs = '/v1/notifications/preferences';
   static String notificationRead(String id) => '/v1/notifications/$id/read';
 
   /// Writes the backend's CsrfMiddleware does not check (auth.controller exempt list).

@@ -9,6 +9,7 @@ import '../../../../core/network/json.dart';
 class Accommodation extends Equatable {
   const Accommodation({
     required this.id,
+    this.ownerId,
     required this.title,
     this.description,
     this.propertyType,
@@ -36,6 +37,9 @@ class Accommodation extends Equatable {
   });
 
   final String id;
+
+  /// Listing owner's user id (populated or plain `userId`), for Message the owner.
+  final String? ownerId;
   final String title;
   final String? description;
   final String? propertyType;
@@ -79,6 +83,7 @@ class Accommodation extends Equatable {
         J.strOrNull([hostProfile['firstName'], hostProfile['lastName']].whereType<String>().join(' '));
     return Accommodation(
       id: J.id(json['_id'] ?? json['id']),
+      ownerId: J.refId(json['userId']),
       title: J.str(json['title'], 'Untitled listing'),
       description: J.strOrNull(json['description']),
       propertyType: J.strOrNull(json['propertyType']),

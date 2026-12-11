@@ -60,6 +60,7 @@ const List<String> kSessionModes = ['Video Call', 'Phone Call', 'In-Person'];
 class Adviser extends Equatable {
   const Adviser({
     required this.id,
+    this.ownerId,
     required this.displayName,
     required this.professionalRole,
     required this.category,
@@ -84,6 +85,7 @@ class Adviser extends Equatable {
 
   factory Adviser.fromJson(Map<String, dynamic> j) => Adviser(
     id: J.id(j['_id'] ?? j['id']),
+    ownerId: J.refId(j['userId']),
     displayName: J.str(j['displayName'], 'Adviser'),
     professionalRole: J.str(j['professionalRole']),
     category: J.str(j['category']).toUpperCase(),
@@ -107,6 +109,9 @@ class Adviser extends Equatable {
   );
 
   final String id;
+
+  /// Listing owner's user id (populated or plain `userId`), for Message the owner.
+  final String? ownerId;
   final String displayName;
   final String professionalRole;
   final String category;

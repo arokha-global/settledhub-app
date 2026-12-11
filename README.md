@@ -60,9 +60,9 @@ test/                      logic, bloc and widget tests
 | `/jobs/:id`, `/jobs/:id/apply` | Detail, save, apply with CV upload (guests too, like the website) | `GET /v1/jobs/:id`, `POST /v1/jobs/:id/apply` (multipart) |
 | `/marketplace` | Browse with category, condition, max price, city and sort | `GET /v1/marketplace` |
 | `/marketplace/:id` | Photos, details, save, contact the seller by phone, WhatsApp or link | `GET /v1/marketplace/:id` |
-| `/dashboard` | Greeting, stats, my listings, latest notifications | `/v1/users/me/listings`, `/v1/notifications` |
-| `/dashboard/notifications` | List, mark read / mark all read | `PATCH /v1/notifications/…` |
-| `/dashboard/messages` | Empty state (same as the website; no API yet) | none |
+| `/dashboard` | Greeting, stats, profile completeness checklist, my listings, latest notifications; unread badges on Messages and the bell | `/v1/users/me/listings`, `/v1/dashboard/overview`, `/v1/notifications`, `/v1/notifications/unread-count`, `/v1/messages/unread-count` |
+| `/dashboard/notifications` | Grouped by day, All / Unread tabs, mark read / mark all read, links open the matching screen; Preferences page with the email switch and in-app / email per category | `/v1/notifications?page=`, `PATCH /v1/notifications/…`, `/v1/notifications/preferences`, `PATCH /v1/users/me` (emailDigest) |
+| `/dashboard/messages` | Inbox and threads: unread counts, day dividers, load older, safety tip, sending with Retry / Discard, 15-second refresh while open; "Message the owner" sheet on accommodation, marketplace, car, event and adviser pages (hidden on your own listing) | `/v1/messages/threads…`, `/v1/messages/unread-count` |
 | `/dashboard/profile` | Profile, edit, sign out | `GET/PATCH /v1/users/me` |
 | (none) | **Explore** hub, opened from the Stays and Dashboard app bars | none |
 | `/events` | Browse with search, category, city, dates, free / online only, sort | `GET /v1/events` |

@@ -41,6 +41,7 @@ const Map<String, String> kMarketplaceSorts = {
 class MarketplaceItem extends Equatable {
   const MarketplaceItem({
     required this.id,
+    this.ownerId,
     required this.title,
     this.category,
     this.subcategory,
@@ -59,6 +60,9 @@ class MarketplaceItem extends Equatable {
   });
 
   final String id;
+
+  /// Listing owner's user id (populated or plain `userId`), for Message the owner.
+  final String? ownerId;
   final String title;
   final String? category;
   final String? subcategory;
@@ -110,6 +114,7 @@ class MarketplaceItem extends Equatable {
     final price = J.dblOrNull(json['price']);
     return MarketplaceItem(
       id: J.id(json['_id'] ?? json['id']),
+      ownerId: J.refId(json['userId']),
       title: J.str(json['title'], 'Untitled item'),
       category: J.strOrNull(json['category']),
       subcategory: J.strOrNull(json['subcategory']),

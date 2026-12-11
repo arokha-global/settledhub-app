@@ -52,6 +52,7 @@ class EventLink extends Equatable {
 class EventItem extends Equatable {
   const EventItem({
     required this.id,
+    this.ownerId,
     required this.title,
     this.category,
     this.description,
@@ -78,6 +79,9 @@ class EventItem extends Equatable {
   });
 
   final String id;
+
+  /// Listing owner's user id (populated or plain `userId`), for Message the owner.
+  final String? ownerId;
   final String title;
   final String? category;
   final String? description;
@@ -148,6 +152,7 @@ class EventItem extends Equatable {
     final capacity = J.integer(json['capacity']);
     return EventItem(
       id: J.id(json['_id'] ?? json['id']),
+      ownerId: J.refId(json['userId']),
       title: J.str(json['title'], 'Untitled event'),
       category: J.strOrNull(json['category']),
       description: J.strOrNull(json['description']),

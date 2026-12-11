@@ -11,6 +11,8 @@ import '../../../saved/data/repositories/saved_repository.dart';
 import '../../../saved/presentation/widgets/save_button.dart';
 import '../../data/models/marketplace_item.dart';
 import '../../data/repositories/marketplace_repository.dart';
+import '../../../messages/data/messages_models.dart';
+import '../../../messages/presentation/widgets/message_parts.dart';
 
 /// Marketplace item (website: /marketplace/:id). Contact goes straight to the
 /// seller by phone, WhatsApp or their link, as on the website.
@@ -208,6 +210,14 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
                 label: Text(item.linkDisplayName ?? link.host, overflow: TextOverflow.ellipsis),
               ),
             ],
+            const SizedBox(height: 10),
+            MessageOwnerButton(
+              module: MessageModule.marketplace,
+              listingId: item.id,
+              ownerId: item.ownerId,
+              listingTitle: item.title,
+              returnPath: RouteNames.marketplaceDetailPath(item.id),
+            ),
           ],
         ),
       ),

@@ -75,6 +75,7 @@ test/                      logic, bloc and widget tests
 | `/airport-pickup/request` | Request a driver: same fields, options, validation and messages; postcode fills the city (postcodes.io) | `POST /v1/airport-pickup/requests` |
 | `/advisory` | Adviser directory: Legal / Financial / Immigration / Career tabs, language, mode, city and max-rate filters, search | `GET /v1/advisers` |
 | `/advisory/:id` | Adviser profile, contact (email, phone), related advisers, share, open on website | `GET /v1/advisers/:id` |
+| `/dashboard/saved` | Saved items grouped by type, type chips, open, remove | `GET`/`POST /v1/users/me/saved` |
 | `/blog`, `/blog/category/:slug` | Articles newest first, category chips, search, load more | `GET /v1/blogs/public`, `GET /v1/blogs/public/categories` |
 | `/blog/:slug` | Article: sections rendered natively from sanitised HTML (no WebView), FAQs, recent posts, share | `GET /v1/blogs/public/:slug` |
 | `/loans` | Financial resources hub (category cards) | `GET /v1/financial-resources/categories` |
@@ -109,6 +110,9 @@ Notes from the migration:
   listing of the other type; the app only offers price / year / mileage / MOT
   filters in Rent or Sell mode. Like the website, buyers contact the seller by phone
   or email; `POST /v1/car-rentals/:id/enquiry` exists but nothing on the website uses it.
+- Saved: `GET /v1/users/me/saved` has no lookup for `STORE`, so saved local stores
+  always come back "unavailable" (backend bug); the website also links them by id,
+  but store pages are by slug.
 - Blog: section content is HTML from the admin editor. `SafeHtml` keeps text, headings,
   lists, quotes, code, images (http/https) and links (http/https/mailto/tel and site
   paths) and drops everything else, including scripts, styles, iframes and forms.

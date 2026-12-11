@@ -80,7 +80,12 @@ class _DashboardPageState extends State<DashboardPage> {
                     const SizedBox(width: 10),
                     _Stat(icon: Icons.visibility_outlined, label: 'Views', value: '${state.totalViews}'),
                     const SizedBox(width: 10),
-                    _Stat(icon: Icons.favorite_border, label: 'Saved', value: '${state.savedCount}'),
+                    _Stat(
+                      icon: Icons.favorite_border,
+                      label: 'Saved',
+                      value: '${state.savedCount}',
+                      onTap: () => context.push(RouteNames.saved),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -120,17 +125,21 @@ class _DashboardPageState extends State<DashboardPage> {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.label, required this.value});
+  const _Stat({required this.icon, required this.label, required this.value, this.onTap});
   final IconData icon;
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Expanded(
       child: Card(
-        child: Padding(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,6 +150,7 @@ class _Stat extends StatelessWidget {
               Text(label, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
             ],
           ),
+        ),
         ),
       ),
     );

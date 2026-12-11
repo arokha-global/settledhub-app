@@ -26,6 +26,7 @@ class RouteNames {
   static const String messages = '/dashboard/messages';
   static const String notifications = '/dashboard/notifications';
   static const String editProfile = '/dashboard/profile/edit';
+  static const String saved = '/dashboard/saved';
 
   // Explore hub and its modules (pushed over the tabs)
   static const String explore = '/explore';

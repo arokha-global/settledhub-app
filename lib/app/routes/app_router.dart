@@ -30,6 +30,7 @@ import '../../features/blog/data/models/blog_post.dart';
 import '../../features/blog/presentation/pages/blog_list_page.dart';
 import '../../features/blog/presentation/pages/blog_post_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
+import '../../features/saved/presentation/pages/saved_page.dart';
 import '../../features/financial_resources/presentation/pages/financial_guide_page.dart';
 import '../../features/financial_resources/presentation/pages/financial_resources_page.dart';
 import '../../features/jobs/data/models/job_model.dart';
@@ -186,6 +187,7 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
         _page(RouteNames.messages, (_) => const MessagesPage()),
         _page(RouteNames.notifications, (_) => const NotificationsPage()),
         _page(RouteNames.editProfile, (_) => const EditProfilePage()),
+        _page(RouteNames.saved, (_) => const SavedPage()),
 
         // ----- Explore hub ----------------------------------------------------
         _page(RouteNames.explore, (_) => const ExplorePage()),

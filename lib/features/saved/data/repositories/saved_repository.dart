@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/json.dart';
+import '../models/saved_entry.dart';
 
 /// Listing types the backend accepts for saving (users.service VALID_LISTING_TYPES).
 enum SavedType {
@@ -28,6 +29,10 @@ class SavedRepository {
     final rows = J.maps(J.unwrap(await _api.get(ApiEndpoints.mySaved)));
     return rows.where((r) => J.str(r['listingType']) == type.api).map((r) => J.id(r['listingId'])).toSet();
   }
+
+  /// Everything the user saved, newest first.
+  Future<List<SavedEntry>> all() async =>
+      J.maps(J.unwrap(await _api.get(ApiEndpoints.mySaved))).map(SavedEntry.fromJson).toList();
 
   /// Saves or un-saves (the backend toggles).
   Future<void> toggle(SavedType type, String id) =>

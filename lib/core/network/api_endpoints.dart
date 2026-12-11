@@ -43,6 +43,12 @@ class ApiEndpoints {
   static const String carRentals = '/v1/car-rentals';
   static String carRentalById(String id) => '/v1/car-rentals/$id';
 
+  // ----- Advisory and financial resources (/loans on the website)
+  static const String advisers = '/v1/advisers';
+  static String adviserById(String id) => '/v1/advisers/${Uri.encodeComponent(id)}';
+  static const String financialCategories = '/v1/financial-resources/categories';
+  static const String advisorRequests = '/v1/financial-resources/advisor-requests';
+
   // ----- Airport pickup (guests accepted by the API; the website requires sign-in)
   static const String airportPickupRequests = '/v1/airport-pickup/requests';
 

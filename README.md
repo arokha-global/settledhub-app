@@ -73,13 +73,17 @@ test/                      logic, bloc and widget tests
 | `/car-rentals/:id` | Photos, price and deposit, vehicle information, seller call / email, safety tips, save, share | `GET /v1/car-rentals/:id` |
 | `/airport-pickup` | Intro, how it works, before-you-submit notes, shared transport links (sign-in only, like the website) | none |
 | `/airport-pickup/request` | Request a driver: same fields, options, validation and messages; postcode fills the city (postcodes.io) | `POST /v1/airport-pickup/requests` |
+| `/advisory` | Adviser directory: Legal / Financial / Immigration / Career tabs, language, mode, city and max-rate filters, search | `GET /v1/advisers` |
+| `/advisory/:id` | Adviser profile, contact (email, phone), related advisers, share, open on website | `GET /v1/advisers/:id` |
+| `/loans` | Financial resources hub (category cards) | `GET /v1/financial-resources/categories` |
+| `/loans/:guide` | Six guides with the website's text (bank accounts, credit score, credit cards, emergency support, tax, discounts); "Request Financial Support Guidance" form | `POST /v1/financial-resources/advisor-requests` |
 | `/local-stores/:slug/claim/:code` | Claim QR (same URL as the website's QR), claim-card download on the website | same |
 
 Tabs: Stays · Jobs · Market · Dashboard · Profile. Messages and notifications open
 from the dashboard's app bar. The other services open from **Explore** (compass icon
 on the Stays and Dashboard app bars) so the bottom bar stays at five tabs.
 
-Not migrated yet: advisory, loans,
+Not migrated yet: loans budget planner, scholarships and articles (open on the website),
 blog, posting listings, Google sign-in, admin.
 
 Notes from the migration:
@@ -103,6 +107,13 @@ Notes from the migration:
   listing of the other type; the app only offers price / year / mileage / MOT
   filters in Rent or Sell mode. Like the website, buyers contact the seller by phone
   or email; `POST /v1/car-rentals/:id/enquiry` exists but nothing on the website uses it.
+- Advisory: `GET /v1/advisers` returns every active adviser unpaged, so the app (like
+  the website) filters on the device. Advisers are not a saved-item type. The website's
+  "Connect"/booking dialog sends nothing to the backend, so the app shows the adviser's
+  contact details instead of a booking form.
+- Loans: the website's `/loans` is financial resources, not the loan-referral API
+  (`/v1/loan-referrals/*`), which no website page uses. Guide text is bundled in
+  `financial_guides_content.dart`, copied from the website pages.
 - Airport pickup: the website puts every `/airport-pickup` page behind sign-in and
   so does the app, although `POST /v1/airport-pickup/requests` also accepts guests.
   `maxBudget` is sent in pounds (the backend stores pence). "View my requests" opens

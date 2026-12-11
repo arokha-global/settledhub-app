@@ -33,6 +33,18 @@ const List<ExploreModule> kExploreModules = [
     Icons.flight_land,
     RouteNames.airportPickup,
   ),
+  ExploreModule(
+    'Advisory',
+    'Legal, financial, immigration and career advisers',
+    Icons.support_agent_outlined,
+    RouteNames.advisory,
+  ),
+  ExploreModule(
+    'Financial Resources',
+    'Bank accounts, credit score, tax and emergency support',
+    Icons.account_balance_outlined,
+    RouteNames.loans,
+  ),
 ];
 
 /// Explore hub (opened from the Stays tab and the dashboard). Public.

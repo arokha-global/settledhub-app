@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import '../../features/accommodation/data/models/accommodation_model.dart';
 import '../../features/accommodation/presentation/pages/accommodation_detail_page.dart';
 import '../../features/accommodation/presentation/pages/accommodation_list_page.dart';
+import '../../features/advisory/data/models/adviser.dart';
+import '../../features/advisory/presentation/pages/adviser_detail_page.dart';
+import '../../features/advisory/presentation/pages/advisers_page.dart';
 import '../../features/airport_pickup/presentation/pages/airport_pickup_page.dart';
 import '../../features/airport_pickup/presentation/pages/pickup_request_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -24,6 +27,8 @@ import '../../features/events/data/models/event_model.dart';
 import '../../features/events/presentation/pages/event_detail_page.dart';
 import '../../features/events/presentation/pages/events_list_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
+import '../../features/financial_resources/presentation/pages/financial_guide_page.dart';
+import '../../features/financial_resources/presentation/pages/financial_resources_page.dart';
 import '../../features/jobs/data/models/job_model.dart';
 import '../../features/local_stores/data/models/local_store.dart';
 import '../../features/local_stores/presentation/pages/local_store_detail_page.dart';
@@ -193,6 +198,21 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
         _page(RouteNames.carRentals, (_) => const CarRentalsPage()),
         _page(RouteNames.airportPickup, (_) => const AirportPickupPage()),
         _page(RouteNames.airportPickupRequest, (_) => const PickupRequestPage()),
+        _page(
+          RouteNames.advisory,
+          (s) => AdvisersPage(
+            kind: AdviserKind.fromQuery(s.uri.queryParameters['type'], s.uri.queryParameters['finTab']),
+          ),
+        ),
+        _page(
+          RouteNames.adviserDetail,
+          (s) => AdviserDetailPage(
+            id: s.pathParameters['id']!,
+            preview: s.extra is Adviser ? s.extra! as Adviser : null,
+          ),
+        ),
+        _page(RouteNames.loans, (_) => const FinancialResourcesPage()),
+        _page(RouteNames.loansGuide, (s) => FinancialGuidePage(path: s.pathParameters['guide']!)),
         _page(
           RouteNames.carDetail,
           (s) => CarDetailPage(

@@ -179,6 +179,10 @@ clients and skip CSRF for bearer-authenticated requests. That removes the cookie
 
 ## Getting started
 
+CI (`.github/workflows/ci.yml`) runs `flutter analyze` and `flutter test` on every push
+to main and every pull request, checks the generated localizations are committed,
+then builds a debug APK.
+
 ```bash
 git clone https://github.com/arokha-global/settledhub-app
 cd settledhub-app

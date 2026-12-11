@@ -29,7 +29,7 @@ dependencies:
   share_plus: ^12.0.2
   qr_flutter: ^4.1.0
   html: ^0.15.8
-  google_sign_in: 6.2.1
+  google_sign_in: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -37,6 +37,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   bloc_test: ^9.1.7
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
 
 flutter:
   generate: true
@@ -44,3 +46,23 @@ flutter:
 
   assets:
     - assets/images/
+
+# App icon and splash from the website's mark (public/android-chrome-512x512.png).
+# Regenerate after changing assets/icon/*:
+#   dart run flutter_launcher_icons && dart run flutter_native_splash:create
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/app_icon.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  remove_alpha_ios: true
+  min_sdk_android: 23
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/icon/splash.png
+  android_12:
+    image: assets/icon/splash.png
+    color: "#FFFFFF"
+  ios_content_mode: center

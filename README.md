@@ -177,7 +177,7 @@ clients and skip CSRF for bearer-authenticated requests. That removes the cookie
 ```bash
 git clone https://github.com/arokha-global/settledhub-app
 cd settledhub-app
-scripts/bootstrap.sh          # flutter create (android/ios), pub get, gen-l10n, analyze, test
+scripts/bootstrap.sh          # pub get, gen-l10n, analyze, test
 flutter run                   # defaults to https://settledhub.com/api
 ```
 
@@ -191,6 +191,12 @@ Release APK: `scripts/build_apk.sh`.
 
 ## Before the first store release
 
-- Confirm the app id `com.settledhub.app` (it cannot change after the first Play upload).
-- Add launcher icons (for example with `flutter_launcher_icons`, using `public/android-chrome-512x512.png`).
+- App id is `com.settledhub.app` on Android and iOS (it cannot change after the first Play upload).
+- Icons and splash come from the website's `public/android-chrome-512x512.png` (in `assets/icon/`),
+  generated with `dart run flutter_launcher_icons && dart run flutter_native_splash:create`.
+  The source is only 512 px; ask design for a 1024 px original before the App Store build.
+- Play signing: put the upload key in `android/key.properties` (git-ignored; see
+  `android/app/build.gradle.kts`). Without it release builds are debug-signed.
+- Deep links: host the two files in [docs/deep-links](docs/deep-links/README.md) on the website
+  and turn on Associated Domains for the App ID.
 - Optional: bundle Nunito (the website font) in `assets/fonts` and set `AppTheme.fontFamily`.

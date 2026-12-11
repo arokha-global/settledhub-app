@@ -50,7 +50,9 @@ import '../../features/marketplace/presentation/pages/marketplace_list_page.dart
 import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/shell/main_shell_page.dart';
+import 'deep_links.dart';
 import 'route_names.dart';
+import 'web_fallback_page.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -78,6 +80,7 @@ class _AuthRefresh extends ChangeNotifier {
 /// Accommodation and auth screens are public; everything else needs an account.
 String? authRedirect(AuthState state, Uri uri) {
   final path = uri.path;
+  if (isWebOnlyPath(path)) return webFallbackLocation(uri);
   final signedIn = state is AuthAuthenticated;
   final settling = state is AuthInitial || (state is AuthLoading && path == RouteNames.splash);
   if (settling) return null;
@@ -97,9 +100,14 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
       initialLocation: RouteNames.splash,
       refreshListenable: _AuthRefresh(auth.stream),
       redirect: (context, state) => authRedirect(auth.state, state.uri),
+      errorBuilder: (context, state) => WebFallbackPage(path: state.uri.path),
       routes: [
         // ----- Auth -----------------------------------------------------------
         GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashPage()),
+        GoRoute(
+          path: RouteNames.webFallback,
+          builder: (_, s) => WebFallbackPage(path: s.uri.queryParameters['path'] ?? '/'),
+        ),
         GoRoute(
           path: RouteNames.signIn,
           builder: (_, s) => LoginPage(from: s.uri.queryParameters['from']),

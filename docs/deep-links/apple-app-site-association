@@ -1,0 +1,137 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "REPLACE_WITH_TEAM_ID.com.settledhub.app"
+        ],
+        "components": [
+          {
+            "/": "/accommodation/partner/*",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/car-rentals/new-listing",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/blog/preview/*",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/blog/s/*",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/loans/budget",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/loans/scholarships",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/loans/articles*",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/dashboard/listings/*",
+            "exclude": true,
+            "comment": "website only"
+          },
+          {
+            "/": "/accommodation"
+          },
+          {
+            "/": "/accommodation/*"
+          },
+          {
+            "/": "/jobs"
+          },
+          {
+            "/": "/jobs/*"
+          },
+          {
+            "/": "/marketplace"
+          },
+          {
+            "/": "/marketplace/*"
+          },
+          {
+            "/": "/events"
+          },
+          {
+            "/": "/events/*"
+          },
+          {
+            "/": "/local-stores"
+          },
+          {
+            "/": "/local-stores/*"
+          },
+          {
+            "/": "/car-rentals"
+          },
+          {
+            "/": "/car-rentals/*"
+          },
+          {
+            "/": "/advisory"
+          },
+          {
+            "/": "/advisory/*"
+          },
+          {
+            "/": "/loans"
+          },
+          {
+            "/": "/loans/*"
+          },
+          {
+            "/": "/blog"
+          },
+          {
+            "/": "/blog/*"
+          },
+          {
+            "/": "/airport-pickup"
+          },
+          {
+            "/": "/airport-pickup/*"
+          },
+          {
+            "/": "/dashboard/saved"
+          },
+          {
+            "/": "/dashboard/saved/*"
+          },
+          {
+            "/": "/dashboard/listings"
+          },
+          {
+            "/": "/dashboard/listings/*"
+          },
+          {
+            "/": "/dashboard/messages"
+          },
+          {
+            "/": "/dashboard/messages/*"
+          },
+          {
+            "/": "/dashboard/notifications"
+          },
+          {
+            "/": "/dashboard/notifications/*"
+          }
+        ]
+      }
+    ]
+  }
+}

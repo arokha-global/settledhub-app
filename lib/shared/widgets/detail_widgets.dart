@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/constants/app_colors.dart';
 
 /// Opens [uri] in the phone's browser / dialer / WhatsApp.
 Future<void> openExternal(BuildContext context, Uri uri) async {
   final messenger = ScaffoldMessenger.of(context);
-  final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  // A verified App Link would send our own website straight back into the app; a browser tab does not.
+  final ownSite = uri.host == Uri.parse(AppConfig.websiteUrl).host;
+  final ok = await launchUrl(uri, mode: ownSite ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication);
   if (!ok) messenger.showSnackBar(const SnackBar(content: Text('Could not open that on this phone')));
 }
 

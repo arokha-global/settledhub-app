@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/routes/route_names.dart';
+import '../../../../core/constants/app_colors.dart';
+
+class ExploreModule {
+  const ExploreModule(this.title, this.subtitle, this.icon, this.path);
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final String path;
+}
+
+/// The website's other services, kept off the bottom bar (which stays at five tabs).
+const List<ExploreModule> kExploreModules = [
+  ExploreModule('Events', 'Discover events happening in your city', Icons.event_outlined, RouteNames.events),
+];
+
+/// Explore hub (opened from the Stays tab and the dashboard). Public.
+class ExplorePage extends StatelessWidget {
+  const ExplorePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Explore')),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: kExploreModules.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, i) {
+          final m = kExploreModules[i];
+          return Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
+                child: Icon(m.icon, color: AppColors.primary),
+              ),
+              title: Text(m.title, style: theme.textTheme.titleMedium),
+              subtitle: Text(m.subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(m.path),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// App bar button that opens the Explore hub.
+class ExploreButton extends StatelessWidget {
+  const ExploreButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Explore',
+    icon: const Icon(Icons.explore_outlined),
+    onPressed: () => context.push(RouteNames.explore),
+  );
+}

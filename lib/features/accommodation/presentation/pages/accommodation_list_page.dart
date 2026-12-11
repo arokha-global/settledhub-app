@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../explore/presentation/pages/explore_page.dart';
 import '../../data/models/accommodation_model.dart';
 import '../cubit/accommodation_list_cubit.dart';
 import '../widgets/accommodation_card.dart';
@@ -74,7 +75,7 @@ class _AccommodationListViewState extends State<_AccommodationListView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Find accommodation')),
+      appBar: AppBar(title: const Text('Find accommodation'), actions: const [ExploreButton()]),
       body: BlocBuilder<AccommodationListCubit, AccommodationListState>(
         builder: (context, state) {
           final cubit = context.read<AccommodationListCubit>();

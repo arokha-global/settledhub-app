@@ -10,6 +10,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../explore/presentation/pages/explore_page.dart';
 import '../../data/models/dashboard_models.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../widgets/notification_bell.dart';
@@ -45,6 +46,7 @@ class _DashboardPageState extends State<DashboardPage> {
       appBar: AppBar(
         title: const Text('Dashboard'),
         actions: [
+          const ExploreButton(),
           IconButton(
             tooltip: 'Messages',
             onPressed: () => context.push(RouteNames.messages),

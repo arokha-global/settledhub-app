@@ -6,7 +6,10 @@ import '../../../../core/network/json.dart';
 enum SavedType {
   accommodation('ACCOMMODATION'),
   job('JOB'),
-  marketplace('MARKETPLACE');
+  marketplace('MARKETPLACE'),
+  car('CAR'),
+  event('EVENT'),
+  store('STORE');
 
   const SavedType(this.api);
   final String api;

@@ -17,6 +17,9 @@ class Formatters {
     return v % 100 == 0 ? _gbp.format(v / 100) : _gbp2.format(v / 100);
   }
 
+  /// Pence shown with pence, as the website does for event tickets: 500 -> "£5.00".
+  static String pence2(num? v) => v == null ? '—' : _gbp2.format(v / 100);
+
   /// Annual salary in pounds: 28000 -> "£28k".
   static String salaryK(num v) => v >= 1000 ? '£${(v / 1000).toStringAsFixed(v % 1000 == 0 ? 0 : 1)}k' : _gbp.format(v);
 

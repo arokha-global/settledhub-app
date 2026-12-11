@@ -64,11 +64,15 @@ test/                      logic, bloc and widget tests
 | `/dashboard/notifications` | List, mark read / mark all read | `PATCH /v1/notifications/…` |
 | `/dashboard/messages` | Empty state (same as the website; no API yet) | none |
 | `/dashboard/profile` | Profile, edit, sign out | `GET/PATCH /v1/users/me` |
+| (none) | **Explore** hub, opened from the Stays and Dashboard app bars | none |
+| `/events` | Browse with search, category, city, dates, free / online only, sort | `GET /v1/events` |
+| `/events/:id` | Banner, details, passes info (phone, WhatsApp, links), organiser, related, save, share | `GET /v1/events/:id` |
 
 Tabs: Stays · Jobs · Market · Dashboard · Profile. Messages and notifications open
-from the dashboard's app bar.
+from the dashboard's app bar. The other services open from **Explore** (compass icon
+on the Stays and Dashboard app bars) so the bottom bar stays at five tabs.
 
-Not migrated yet: events, advisory, loans, local stores, airport pickup, car rentals,
+Not migrated yet: advisory, loans, local stores, airport pickup, car rentals,
 blog, posting listings, Google sign-in, admin.
 
 Notes from the migration:
@@ -77,6 +81,11 @@ Notes from the migration:
 - `POST /v1/marketplace/:id/enquiry` is a stub on the backend (returns "sent", stores
   and emails nothing), so the app uses the seller's phone / WhatsApp / link instead,
   as the website does.
+- Event ticket prices are in **pence** too (the website's form asks for pence).
+  Events have no RSVP or ticketing on the website or the API (the old RSVP collection
+  was deprecated), so the app shows the organiser's "For Passes and more Info" contacts.
+- `GET /v1/events` only returns upcoming events until a `dateFrom`/`dateTo` is sent;
+  then it drops that rule. The app always pairs a "to" date with today as "from".
 - Job CVs must be PDF, Word, Markdown or an image, up to 5 MB. The app sets the
   file's MIME type explicitly because the backend checks it.
 

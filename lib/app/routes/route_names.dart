@@ -27,10 +27,16 @@ class RouteNames {
   static const String notifications = '/dashboard/notifications';
   static const String editProfile = '/dashboard/profile/edit';
 
+  // Explore hub and its modules (pushed over the tabs)
+  static const String explore = '/explore';
+  static const String events = '/events';
+  static const String eventDetail = '/events/:id';
+
   static String accommodationDetailPath(String id) => '/accommodation/$id';
   static String jobDetailPath(String id) => '/jobs/$id';
   static String jobApplyPath(String id) => '/jobs/$id/apply';
   static String marketplaceDetailPath(String id) => '/marketplace/$id';
+  static String eventDetailPath(String id) => '/events/$id';
 
   /// Sign-in that returns to [from] afterwards.
   static String signInFrom(String from) => '$signIn?from=${Uri.encodeQueryComponent(from)}';
@@ -45,5 +51,6 @@ class RouteNames {
   /// Screens anyone can open without an account (like the website's public pages).
   /// Job applications are public too: the backend accepts guest applications.
   static bool isPublicPath(String path) =>
-      isAuthPath(path) || [accommodation, jobs, marketplace].any((p) => path == p || path.startsWith('$p/'));
+      isAuthPath(path) ||
+      [accommodation, jobs, marketplace, explore, events].any((p) => path == p || path.startsWith('$p/'));
 }

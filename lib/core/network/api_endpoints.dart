@@ -31,6 +31,10 @@ class ApiEndpoints {
   static const String marketplace = '/v1/marketplace';
   static String marketplaceById(String id) => '/v1/marketplace/$id';
 
+  // ----- Events (page pagination; ticket price in pence) -------------------
+  static const String events = '/v1/events';
+  static String eventById(String id) => '/v1/events/$id';
+
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
   static const String notificationsReadAll = '/v1/notifications/read-all';

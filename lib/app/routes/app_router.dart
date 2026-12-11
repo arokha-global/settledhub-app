@@ -15,6 +15,10 @@ import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/dashboard/presentation/pages/messages_page.dart';
 import '../../features/dashboard/presentation/pages/notifications_page.dart';
+import '../../features/events/data/models/event_model.dart';
+import '../../features/events/presentation/pages/event_detail_page.dart';
+import '../../features/events/presentation/pages/events_list_page.dart';
+import '../../features/explore/presentation/pages/explore_page.dart';
 import '../../features/jobs/data/models/job_model.dart';
 import '../../features/jobs/presentation/pages/job_apply_page.dart';
 import '../../features/jobs/presentation/pages/job_detail_page.dart';
@@ -165,5 +169,16 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
         _page(RouteNames.messages, (_) => const MessagesPage()),
         _page(RouteNames.notifications, (_) => const NotificationsPage()),
         _page(RouteNames.editProfile, (_) => const EditProfilePage()),
+
+        // ----- Explore hub ----------------------------------------------------
+        _page(RouteNames.explore, (_) => const ExplorePage()),
+        _page(RouteNames.events, (_) => const EventsListPage()),
+        _page(
+          RouteNames.eventDetail,
+          (s) => EventDetailPage(
+            id: s.pathParameters['id']!,
+            preview: s.extra is EventItem ? s.extra as EventItem : null,
+          ),
+        ),
       ],
     );

@@ -63,6 +63,13 @@ class ProfilePage extends StatelessWidget {
                   ),
                   const Divider(),
                   ListTile(
+                    leading: const Icon(Icons.list_alt),
+                    title: const Text('My listings'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(RouteNames.myListings),
+                  ),
+                  const Divider(),
+                  ListTile(
                     leading: const Icon(Icons.bookmark_border),
                     title: const Text('Saved'),
                     trailing: const Icon(Icons.chevron_right),

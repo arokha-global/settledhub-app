@@ -2,10 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/state_views.dart';
@@ -76,7 +74,12 @@ class _DashboardPageState extends State<DashboardPage> {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    _Stat(icon: Icons.list_alt, label: 'Live listings', value: '${state.liveListings}'),
+                    _Stat(
+                      icon: Icons.list_alt,
+                      label: 'Live listings',
+                      value: '${state.liveListings}',
+                      onTap: () => context.push(RouteNames.myListings),
+                    ),
                     const SizedBox(width: 10),
                     _Stat(icon: Icons.visibility_outlined, label: 'Views', value: '${state.totalViews}'),
                     const SizedBox(width: 10),
@@ -93,11 +96,8 @@ class _DashboardPageState extends State<DashboardPage> {
                 const SizedBox(height: 24),
                 _SectionHeader(
                   title: 'My listings',
-                  action: 'Post new',
-                  onAction: () => launchUrl(
-                    Uri.parse('${AppConfig.websiteUrl}/post'),
-                    mode: LaunchMode.externalApplication,
-                  ),
+                  action: 'See all',
+                  onAction: () => context.push(RouteNames.myListings),
                 ),
                 if (state.listings.isEmpty)
                   const _EmptyCard(text: 'You have not posted anything yet.')
@@ -235,14 +235,11 @@ class _ListingTile extends StatelessWidget {
         : listing.isPending
             ? (AppColors.warning, AppColors.warningLight, 'In review')
             : (AppColors.textSecondary, AppColors.surfaceMuted, Formatters.label(listing.status));
-    final isAccommodation = listing.listingType == 'ACCOMMODATION';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
         child: ListTile(
-          onTap: isAccommodation && listing.isLive
-              ? () => context.push(RouteNames.accommodationDetailPath(listing.id))
-              : null,
+          onTap: listing.publicPath == null ? null : () => context.push(listing.publicPath!),
           leading: ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: SizedBox(

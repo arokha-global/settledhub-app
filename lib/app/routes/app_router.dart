@@ -29,12 +29,14 @@ import '../../features/blog/presentation/pages/blog_list_page.dart';
 import '../../features/blog/presentation/pages/blog_post_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
 import '../../features/my_listings/presentation/pages/my_listings_page.dart';
+import '../../features/disputes/presentation/disputes_pages.dart';
 import '../../features/messages/presentation/pages/inbox_page.dart';
 import '../../features/messages/presentation/pages/thread_page.dart';
 import '../../features/notifications/presentation/notification_prefs_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/onboarding/data/onboarding_models.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../features/partner/presentation/partner_hub_page.dart';
 import '../../features/platform_settings/data/public_settings.dart';
 import '../../features/platform_settings/presentation/availability_pages.dart';
 import '../../features/platform_settings/presentation/public_settings_cubit.dart';
@@ -224,6 +226,9 @@ GoRouter createRouter(AuthBloc auth, PublicSettingsCubit settings) => GoRouter(
         _page('${RouteNames.messages}/:id', (s) => ThreadPage(threadId: s.pathParameters['id']!)),
         _page(RouteNames.notifications, (_) => const NotificationsPage()),
         _page(RouteNames.notificationPrefs, (_) => const NotificationPrefsPage()),
+        _page(RouteNames.disputes, (_) => const DisputesPage()),
+        _page(RouteNames.partnerHub, (_) => const PartnerHubPage()),
+        _page('${RouteNames.disputes}/:id', (s) => DisputeDetailPage(id: s.pathParameters['id']!)),
         _page(RouteNames.editProfile, (_) => const EditProfilePage()),
         _page(RouteNames.saved, (_) => const SavedPage()),
         _page(RouteNames.myListings, (_) => const MyListingsPage()),

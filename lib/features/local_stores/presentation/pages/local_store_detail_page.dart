@@ -12,6 +12,9 @@ import '../../../saved/data/repositories/saved_repository.dart';
 import '../../../saved/presentation/widgets/save_button.dart';
 import '../../data/models/local_store.dart';
 import '../../data/repositories/local_stores_repository.dart';
+import '../../../disputes/data/disputes_models.dart';
+import '../../../disputes/presentation/report_problem.dart';
+import '../../../partner/data/listing_views.dart';
 
 /// Store page (website: /local-stores/:slug): contact, directions and discount codes.
 class LocalStoreDetailPage extends StatefulWidget {
@@ -45,6 +48,7 @@ class _LocalStoreDetailPageState extends State<LocalStoreDetailPage> {
     });
     try {
       final store = await _repo.bySlug(widget.slug);
+      ListingViews.record('stores', store.id);
       if (mounted) setState(() => _store = store);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -167,6 +171,15 @@ class _LocalStoreDetailPageState extends State<LocalStoreDetailPage> {
                         label: Text(store.websiteLabel ?? website.host, overflow: TextOverflow.ellipsis),
                       ),
                     ],
+                    ReportProblemButton(
+                      subject: DisputeSubject(
+                        type: DisputeType.listing,
+                        subjectId: store.id,
+                        subjectModule: 'local_stores',
+                        subjectLabel: store.name,
+                      ),
+                      returnPath: RouteNames.localStorePath(store.slug),
+                    ),
                     if (store.promotions.isNotEmpty) ...[
                       const SectionTitle('Active Promotions'),
                       for (final p in store.promotions) _promo(p, theme),

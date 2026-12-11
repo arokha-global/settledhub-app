@@ -12,6 +12,9 @@ import '../../../saved/presentation/widgets/save_button.dart';
 import '../../data/models/job_model.dart';
 import '../../data/repositories/jobs_repository.dart';
 import '../widgets/job_card.dart';
+import '../../../disputes/data/disputes_models.dart';
+import '../../../disputes/presentation/report_problem.dart';
+import '../../../partner/data/listing_views.dart';
 
 /// Job detail (website: /jobs/:id). Employer contact details are never shown;
 /// applications go through the form, which emails the employer.
@@ -46,6 +49,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
     });
     try {
       final job = await _repo.byId(widget.id);
+      ListingViews.record('jobs', job.id);
       if (mounted) setState(() => _job = job);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -140,6 +144,16 @@ class _JobDetailPageState extends State<JobDetailPage> {
               _heading(theme, 'Requirements'),
               SelectableText(job.requirements!, style: theme.textTheme.bodyLarge),
             ],
+            const SizedBox(height: 12),
+            ReportProblemButton(
+              subject: DisputeSubject(
+                type: DisputeType.listing,
+                subjectId: job.id,
+                subjectModule: 'jobs',
+                subjectLabel: job.companyName == null ? job.title : '${job.title} at ${job.companyName}',
+              ),
+              returnPath: RouteNames.jobDetailPath(job.id),
+            ),
           ],
         ),
       ),

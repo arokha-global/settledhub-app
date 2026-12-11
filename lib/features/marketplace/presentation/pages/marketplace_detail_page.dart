@@ -13,6 +13,9 @@ import '../../data/models/marketplace_item.dart';
 import '../../data/repositories/marketplace_repository.dart';
 import '../../../messages/data/messages_models.dart';
 import '../../../messages/presentation/widgets/message_parts.dart';
+import '../../../disputes/data/disputes_models.dart';
+import '../../../disputes/presentation/report_problem.dart';
+import '../../../partner/data/listing_views.dart';
 
 /// Marketplace item (website: /marketplace/:id). Contact goes straight to the
 /// seller by phone, WhatsApp or their link, as on the website.
@@ -48,6 +51,7 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
     });
     try {
       final item = await _repo.byId(widget.id);
+      ListingViews.record('marketplace', item.id);
       if (mounted) setState(() => _item = item);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -216,6 +220,15 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
               listingId: item.id,
               ownerId: item.ownerId,
               listingTitle: item.title,
+              returnPath: RouteNames.marketplaceDetailPath(item.id),
+            ),
+            ReportProblemButton(
+              subject: DisputeSubject(
+                type: DisputeType.listing,
+                subjectId: item.id,
+                subjectModule: 'marketplace',
+                subjectLabel: item.title,
+              ),
               returnPath: RouteNames.marketplaceDetailPath(item.id),
             ),
           ],

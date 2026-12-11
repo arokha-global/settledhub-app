@@ -18,6 +18,10 @@ String? appRouteForLink(String link) {
     final segments = uri.pathSegments;
     return segments.length == 3 ? RouteNames.messageThreadPath(segments[2]) : RouteNames.messages;
   }
+  if (path.startsWith(RouteNames.disputes)) {
+    final segments = uri.pathSegments;
+    return segments.length == 3 ? RouteNames.disputePath(segments[2]) : RouteNames.disputes;
+  }
   if (path.startsWith(RouteNames.myListings)) return RouteNames.myListings;
   if (path.startsWith(RouteNames.saved)) return RouteNames.saved;
   if (path.startsWith(RouteNames.onboarding)) return RouteNames.onboarding;

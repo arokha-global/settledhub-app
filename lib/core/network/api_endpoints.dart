@@ -73,6 +73,11 @@ class ApiEndpoints {
 
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
+  static const String disputes = '/v1/disputes';
+  static String dispute(String id) => '/v1/disputes/$id';
+  static String disputeComments(String id) => '/v1/disputes/$id/comments';
+  static const String listingViews = '/v1/listing-views';
+  static const String partnerDashboard = '/v1/partner/dashboard';
   static const String dashboardOverview = '/v1/dashboard/overview';
   static const String dashboardListings = '/v1/dashboard/listings';
   static String resubmitListing(String module, String id) => '/v1/dashboard/listings/$module/$id/resubmit';

@@ -26,6 +26,8 @@ class RouteNames {
   static const String marketplaceDetail = '/marketplace/:id';
   static const String messages = '/dashboard/messages';
   static const String notifications = '/dashboard/notifications';
+  static const String disputes = '/dashboard/disputes';
+  static const String partnerHub = '/dashboard/partner';
   static const String notificationPrefs = '/dashboard/notifications/preferences';
   static const String editProfile = '/dashboard/profile/edit';
   static const String saved = '/dashboard/saved';
@@ -73,6 +75,7 @@ class RouteNames {
   static String storeClaimPath(String slug, String code) => '/local-stores/$slug/claim/${Uri.encodeComponent(code)}';
 
   /// Sign-in that returns to [from] afterwards.
+  static String disputePath(String id) => '$disputes/${Uri.encodeComponent(id)}';
   static String messageThreadPath(String id) => '$messages/${Uri.encodeComponent(id)}';
   static String signInFrom(String from) => '$signIn?from=${Uri.encodeQueryComponent(from)}';
 

@@ -13,6 +13,8 @@ import '../../data/models/event_model.dart';
 import '../../data/repositories/events_repository.dart';
 import '../../../messages/data/messages_models.dart';
 import '../../../messages/presentation/widgets/message_parts.dart';
+import '../../../disputes/data/disputes_models.dart';
+import '../../../disputes/presentation/report_problem.dart';
 
 /// Event (website: /events/:id). Like the website there is no RSVP or checkout:
 /// "For Passes and more Info" lists the organiser's phone, WhatsApp and links.
@@ -260,6 +262,15 @@ class _EventDetailPageState extends State<EventDetailPage> {
           listingTitle: event.title,
           returnPath: RouteNames.eventDetailPath(event.id),
           label: 'Message the organiser',
+        ),
+        ReportProblemButton(
+          subject: DisputeSubject(
+            type: DisputeType.listing,
+            subjectId: event.id,
+            subjectModule: 'events',
+            subjectLabel: event.title,
+          ),
+          returnPath: RouteNames.eventDetailPath(event.id),
         ),
       ],
     );

@@ -15,6 +15,9 @@ import '../widgets/accommodation_card.dart';
 import '../widgets/enquiry_sheet.dart';
 import '../../../messages/data/messages_models.dart';
 import '../../../messages/presentation/widgets/message_parts.dart';
+import '../../../disputes/data/disputes_models.dart';
+import '../../../disputes/presentation/report_problem.dart';
+import '../../../partner/data/listing_views.dart';
 
 /// Listing detail + enquiry (website: /accommodation/:id).
 class AccommodationDetailPage extends StatefulWidget {
@@ -53,6 +56,7 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
     });
     try {
       final item = await _repo.byId(widget.id);
+      ListingViews.record('accommodation', item.id);
       if (!mounted) return;
       setState(() => _item = item);
       if (context.read<AuthBloc>().state is AuthAuthenticated) {
@@ -233,6 +237,15 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
                 listingId: item.id,
                 ownerId: item.ownerId,
                 listingTitle: item.title,
+                returnPath: RouteNames.accommodationDetailPath(item.id),
+              ),
+              ReportProblemButton(
+                subject: DisputeSubject(
+                  type: DisputeType.listing,
+                  subjectId: item.id,
+                  subjectModule: 'accommodation',
+                  subjectLabel: item.title,
+                ),
                 returnPath: RouteNames.accommodationDetailPath(item.id),
               ),
             ],

@@ -72,6 +72,20 @@ class ProfilePage extends StatelessWidget {
                   ),
                   const Divider(),
                   ListTile(
+                    leading: const Icon(Icons.handshake_outlined),
+                    title: const Text('Partner hub'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(RouteNames.partnerHub),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.report_outlined),
+                    title: const Text('Disputes'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(RouteNames.disputes),
+                  ),
+                  const Divider(),
+                  ListTile(
                     leading: const Icon(Icons.list_alt),
                     title: const Text('My listings'),
                     trailing: const Icon(Icons.chevron_right),

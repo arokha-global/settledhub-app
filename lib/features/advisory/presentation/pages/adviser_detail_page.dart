@@ -9,6 +9,9 @@ import '../../../messages/presentation/widgets/message_parts.dart';
 import '../../data/models/adviser.dart';
 import '../../data/repositories/advisory_repository.dart';
 import 'advisers_page.dart';
+import '../../../disputes/data/disputes_models.dart';
+import '../../../disputes/presentation/report_problem.dart';
+import '../../../partner/data/listing_views.dart';
 
 /// Adviser profile (website: /advisory/:id). Booking is not offered: the website's booking dialog sends nothing.
 class AdviserDetailPage extends StatefulWidget {
@@ -44,6 +47,7 @@ class _AdviserDetailPageState extends State<AdviserDetailPage> {
     });
     try {
       final a = await _repo.byId(widget.id);
+      ListingViews.record('advisers', a.id);
       if (!mounted) return;
       setState(() {
         _adviser = a;
@@ -175,6 +179,15 @@ class _AdviserDetailPageState extends State<AdviserDetailPage> {
                 listingTitle: a.displayName,
                 returnPath: RouteNames.adviserDetailPath(a.id),
                 label: 'Message the adviser',
+              ),
+              ReportProblemButton(
+                subject: DisputeSubject(
+                  type: DisputeType.listing,
+                  subjectId: a.id,
+                  subjectModule: 'advisory',
+                  subjectLabel: a.displayName,
+                ),
+                returnPath: RouteNames.adviserDetailPath(a.id),
               ),
             ],
             if (_related.isNotEmpty) ...[

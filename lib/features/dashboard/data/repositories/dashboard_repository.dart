@@ -11,11 +11,40 @@ class DashboardRepository {
   final ApiClient _api;
 
   Future<List<MyListing>> myListings() async {
-    final body = await _api.get(ApiEndpoints.myListings);
+    final results = await Future.wait([_api.get(ApiEndpoints.myListings), _reviewInfo()]);
+    final review = results[1] as Map<String, (String?, bool)>;
+    final body = results[0];
+    if (review.isNotEmpty) {
+      return J.maps(J.unwrap(body)).map(MyListing.fromJson).map((l) {
+        final r = review[l.id];
+        return r == null ? l : l.copyWith(rejectionReason: r.$1, canResubmit: r.$2);
+      }).toList();
+    }
     return J.maps(J.unwrap(body)).map(MyListing.fromJson).toList();
   }
 
   /// Website "Mark Sold/Filled" and "Deactivate": accommodation only.
+  /// Rejection reasons and resubmit flags from /v1/dashboard/listings; empty when unavailable.
+  Future<Map<String, (String?, bool)>> _reviewInfo() async {
+    final out = <String, (String?, bool)>{};
+    try {
+      for (var page = 1; page <= 10; page++) {
+        final body = J.map(await _api.get(ApiEndpoints.dashboardListings, query: {'page': page, 'perPage': 50}));
+        for (final row in J.maps(body['data'])) {
+          out[J.str(row['id'])] = (J.strOrNull(row['rejectionReason']), J.boolean(row['canResubmit']));
+        }
+        if (page >= J.integer(J.map(body['meta'])['totalPages'], 1)) break;
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  /// Returns the website status the listing moved to (`live` or `pending_review`).
+  Future<String> resubmit(MyListing l) async {
+    final data = J.map(J.unwrap(await _api.post(ApiEndpoints.resubmitListing(l.listingType.toLowerCase(), l.id))));
+    return J.str(data['status'], 'pending_review');
+  }
+
   Future<void> setAccommodationStatus(String id, String status) =>
       _api.patch(ApiEndpoints.accommodationById(id), data: {'approvalStatus': status});
 

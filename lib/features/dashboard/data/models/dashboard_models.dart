@@ -61,6 +61,8 @@ class MyListing extends Equatable {
     this.saveCount = 0,
     this.thumbnail,
     this.createdAt,
+    this.rejectionReason,
+    this.canResubmit = false,
   });
 
   final String id;
@@ -73,7 +75,35 @@ class MyListing extends Equatable {
   final String? thumbnail;
   final DateTime? createdAt;
 
+  /// From /v1/dashboard/listings: the moderator's note on a rejected listing.
+  final String? rejectionReason;
+
+  /// Draft, rejected and expired listings can be sent back for review.
+  final bool canResubmit;
+
   ListingModule? get module => ListingModule.fromApi(listingType);
+
+  /// The website's button label for resubmitting.
+  String get resubmitLabel => switch (status.toUpperCase()) {
+    'DRAFT' => 'Send for review',
+    'EXPIRED' => 'Renew',
+    _ => 'Resubmit',
+  };
+
+  MyListing copyWith({String? status, String? rejectionReason, bool clearReason = false, bool? canResubmit}) =>
+      MyListing(
+        id: id,
+        listingType: listingType,
+        title: title,
+        status: status ?? this.status,
+        priceDisplay: priceDisplay,
+        viewCount: viewCount,
+        saveCount: saveCount,
+        thumbnail: thumbnail,
+        createdAt: createdAt,
+        rejectionReason: clearReason ? null : (rejectionReason ?? this.rejectionReason),
+        canResubmit: canResubmit ?? this.canResubmit,
+      );
   ListingStatusGroup? get statusGroup => ListingStatusGroup.of(status);
 
   bool get isLive => statusGroup == ListingStatusGroup.active;
@@ -136,7 +166,7 @@ class MyListing extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, status, title, viewCount, saveCount];
+  List<Object?> get props => [id, status, title, viewCount, saveCount, rejectionReason, canResubmit];
 }
 
 /// In-app notification (schemas/notification.schema.ts).

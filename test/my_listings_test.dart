@@ -101,4 +101,47 @@ void main() {
       await cubit.close();
     });
   });
+
+  group('resubmit', () {
+    late _MockRepo repo;
+    final rejected = _l('9', 'marketplace', 'REJECTED').copyWith(rejectionReason: 'Blurry photos', canResubmit: true);
+    setUp(() {
+      repo = _MockRepo();
+      when(repo.myListings).thenAnswer((_) async => [rejected]);
+    });
+
+    test('labels follow the website', () {
+      expect(_l('1', 'events', 'DRAFT').resubmitLabel, 'Send for review');
+      expect(_l('1', 'events', 'EXPIRED').resubmitLabel, 'Renew');
+      expect(rejected.resubmitLabel, 'Resubmit');
+    });
+
+    test('sent for review clears the reason', () async {
+      when(() => repo.resubmit(any())).thenAnswer((_) async => 'pending_review');
+      final c = MyListingsCubit(repository: repo);
+      await c.load();
+      expect(await c.resubmit(rejected), "Sent for review. We'll let you know when it's approved.");
+      final l = c.state.all.single;
+      expect(l.isPending, isTrue);
+      expect(l.rejectionReason, isNull);
+      expect(l.canResubmit, isFalse);
+    });
+
+    test('auto-approved modules go live', () async {
+      when(() => repo.resubmit(any())).thenAnswer((_) async => 'live');
+      final c = MyListingsCubit(repository: repo);
+      await c.load();
+      expect(await c.resubmit(rejected), 'Your listing is live again.');
+      expect(c.state.all.single.isLive, isTrue);
+    });
+
+    test('a conflict refreshes the list', () async {
+      when(() => repo.resubmit(any())).thenThrow(ApiException('Only draft…', statusCode: 409));
+      final c = MyListingsCubit(repository: repo);
+      await c.load();
+      expect(await c.resubmit(rejected), "This listing can't be resubmitted right now. We've refreshed its status.");
+      await Future<void>.delayed(Duration.zero);
+      verify(repo.myListings).called(2);
+    });
+  });
 }

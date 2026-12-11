@@ -94,19 +94,38 @@ class MyListingsCubit extends Cubit<MyListingsState> {
   Future<String?> deactivate(MyListing l) =>
       _run(l, () => _repo.setAccommodationStatus(l.id, 'ARCHIVED'), (x) => _withStatus(x, 'ARCHIVED'));
 
+  /// Sends a draft, rejected or expired listing back for review; returns the snackbar text.
+  Future<String> resubmit(MyListing l) async {
+    if (state.busy.contains(l.id)) return '';
+    emit(state.copyWith(busy: {...state.busy, l.id}));
+    try {
+      final next = await _repo.resubmit(l);
+      if (isClosed) return '';
+      final live = next == 'live';
+      final updated = l.copyWith(status: live ? 'ACTIVE' : 'PENDING_REVIEW', clearReason: true, canResubmit: false);
+      emit(
+        state.copyWith(
+          all: [for (final x in state.all) x.id == l.id ? updated : x],
+          busy: {...state.busy}..remove(l.id),
+        ),
+      );
+      return live ? 'Your listing is live again.' : 'Sent for review. We\'ll let you know when it\'s approved.';
+    } catch (e) {
+      if (isClosed) return '';
+      emit(state.copyWith(busy: {...state.busy}..remove(l.id)));
+      if (e is ApiException && e.statusCode == 409) {
+        load();
+        return 'This listing can\'t be resubmitted right now. We\'ve refreshed its status.';
+      }
+      return e is ApiException && e.statusCode == 403
+          ? e.message
+          : 'We couldn\'t resubmit this listing. Please try again.';
+    }
+  }
+
   Future<String?> delete(MyListing l) => _run(l, () => _repo.deleteListing(l), (_) => null);
 
-  static MyListing _withStatus(MyListing l, String status) => MyListing(
-    id: l.id,
-    listingType: l.listingType,
-    title: l.title,
-    status: status,
-    priceDisplay: l.priceDisplay,
-    viewCount: l.viewCount,
-    saveCount: l.saveCount,
-    thumbnail: l.thumbnail,
-    createdAt: l.createdAt,
-  );
+  static MyListing _withStatus(MyListing l, String status) => l.copyWith(status: status);
 
   Future<String?> _run(MyListing l, Future<void> Function() call, MyListing? Function(MyListing) after) async {
     if (state.busy.contains(l.id)) return null;

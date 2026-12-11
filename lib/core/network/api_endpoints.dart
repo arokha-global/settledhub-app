@@ -74,6 +74,8 @@ class ApiEndpoints {
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
   static const String dashboardOverview = '/v1/dashboard/overview';
+  static const String dashboardListings = '/v1/dashboard/listings';
+  static String resubmitListing(String module, String id) => '/v1/dashboard/listings/$module/$id/resubmit';
   static const String notificationsReadAll = '/v1/notifications/read-all';
   static const String notificationsUnread = '/v1/notifications/unread-count';
   static const String notificationPrefs = '/v1/notifications/preferences';

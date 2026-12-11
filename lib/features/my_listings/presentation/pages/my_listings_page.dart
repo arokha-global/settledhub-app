@@ -193,6 +193,12 @@ class _ListingRow extends StatelessWidget {
     messenger.showSnackBar(SnackBar(content: Text(error ?? done)));
   }
 
+  Future<void> _resubmit(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final text = await context.read<MyListingsCubit>().resubmit(listing);
+    if (text.isNotEmpty) messenger.showSnackBar(SnackBar(content: Text(text)));
+  }
+
   void _onAction(BuildContext context, _Action a) {
     final c = context.read<MyListingsCubit>();
     final t = listing.title;
@@ -288,6 +294,20 @@ class _ListingRow extends StatelessWidget {
                     Text('${l.viewCount} views · ${l.saveCount} saves', style: theme.textTheme.bodySmall),
                     const SizedBox(height: 4),
                     ListingStatusBadge(group: group, label: group?.label ?? Formatters.label(l.status)),
+                    if (group == ListingStatusGroup.rejected) _RejectionNote(reason: l.rejectionReason),
+                    if (l.canResubmit && !busy)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: FilledButton.tonalIcon(
+                            style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
+                            onPressed: () => _resubmit(context),
+                            icon: const Icon(Icons.send_outlined, size: 16),
+                            label: Text(l.resubmitLabel),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -315,6 +335,49 @@ class _ListingRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The website's "Why it wasn't approved" note on rejected listings.
+class _RejectionNote extends StatelessWidget {
+  const _RejectionNote({this.reason});
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: c.errorLight,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: c.error.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline, size: 16, color: c.error),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Why it wasn’t approved',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: c.error),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  reason ?? 'No reason was given. Check the listing against our posting rules, then resubmit.',
+                  style: TextStyle(fontSize: 13, color: c.textPrimary),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

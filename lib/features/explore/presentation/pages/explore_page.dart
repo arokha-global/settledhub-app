@@ -21,6 +21,12 @@ const List<ExploreModule> kExploreModules = [
     Icons.storefront_outlined,
     RouteNames.localStores,
   ),
+  ExploreModule(
+    'Car Rentals',
+    'Rent or buy affordable cars across the UK',
+    Icons.directions_car_outlined,
+    RouteNames.carRentals,
+  ),
 ];
 
 /// Explore hub (opened from the Stays tab and the dashboard). Public.

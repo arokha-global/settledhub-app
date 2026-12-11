@@ -39,6 +39,10 @@ class ApiEndpoints {
   static const String localStores = '/v1/local-stores';
   static String localStoreBySlug(String slug) => '/v1/local-stores/${Uri.encodeComponent(slug)}';
 
+  // ----- Car rentals (page pagination; prices and deposit in pence) --------
+  static const String carRentals = '/v1/car-rentals';
+  static String carRentalById(String id) => '/v1/car-rentals/$id';
+
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
   static const String notificationsReadAll = '/v1/notifications/read-all';

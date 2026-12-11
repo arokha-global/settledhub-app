@@ -15,6 +15,9 @@ import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/dashboard/presentation/pages/messages_page.dart';
 import '../../features/dashboard/presentation/pages/notifications_page.dart';
+import '../../features/car_rentals/data/models/car_listing.dart';
+import '../../features/car_rentals/presentation/pages/car_detail_page.dart';
+import '../../features/car_rentals/presentation/pages/car_rentals_page.dart';
 import '../../features/events/data/models/event_model.dart';
 import '../../features/events/presentation/pages/event_detail_page.dart';
 import '../../features/events/presentation/pages/events_list_page.dart';
@@ -185,6 +188,14 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
           ),
         ),
         _page(RouteNames.localStores, (_) => const LocalStoresPage()),
+        _page(RouteNames.carRentals, (_) => const CarRentalsPage()),
+        _page(
+          RouteNames.carDetail,
+          (s) => CarDetailPage(
+            id: s.pathParameters['id']!,
+            preview: s.extra is CarListing ? s.extra as CarListing : null,
+          ),
+        ),
         _page(
           RouteNames.localStoreDetail,
           (s) => LocalStoreDetailPage(

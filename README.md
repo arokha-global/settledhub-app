@@ -69,13 +69,15 @@ test/                      logic, bloc and widget tests
 | `/events/:id` | Banner, details, passes info (phone, WhatsApp, links), organiser, related, save, share | `GET /v1/events/:id` |
 | `/local-stores` | Browse with search, category and city (server-side, paged) | `GET /v1/local-stores` |
 | `/local-stores/:slug` | Address, directions (Google Maps), call / email / website, promo codes with copy, save, share | `GET /v1/local-stores/:slug` |
+| `/car-rentals` | Rent / Sell / Both, search, city, transmission, fuel, seats, sort; daily price (rent) or price, year, mileage, MOT (sell) | `GET /v1/car-rentals` |
+| `/car-rentals/:id` | Photos, price and deposit, vehicle information, seller call / email, safety tips, save, share | `GET /v1/car-rentals/:id` |
 | `/local-stores/:slug/claim/:code` | Claim QR (same URL as the website's QR), claim-card download on the website | same |
 
 Tabs: Stays · Jobs · Market · Dashboard · Profile. Messages and notifications open
 from the dashboard's app bar. The other services open from **Explore** (compass icon
 on the Stays and Dashboard app bars) so the bottom bar stays at five tabs.
 
-Not migrated yet: advisory, loans, airport pickup, car rentals,
+Not migrated yet: advisory, loans, airport pickup,
 blog, posting listings, Google sign-in, admin.
 
 Notes from the migration:
@@ -94,6 +96,11 @@ Notes from the migration:
   website's "Write a Review", "Report this store" and "Open now" are placeholders
   with no API behind them, so the app leaves them out. Expired promo codes are
   marked "Expired" and cannot be claimed (the website still lists them as active).
+- Car prices and deposits are in **pence**. In "Both" mode the website sends the
+  daily and buy price caps together and the backend ANDs them, which hides every
+  listing of the other type; the app only offers price / year / mileage / MOT
+  filters in Rent or Sell mode. Like the website, buyers contact the seller by phone
+  or email; `POST /v1/car-rentals/:id/enquiry` exists but nothing on the website uses it.
 - Job CVs must be PDF, Word, Markdown or an image, up to 5 MB. The app sets the
   file's MIME type explicitly because the backend checks it.
 

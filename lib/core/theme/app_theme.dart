@@ -12,6 +12,19 @@ class AppTheme {
 
   static const String fontFamily = 'Nunito';
 
+  /// The website's DISPLAY_FONT (Fraunces, semibold) for page and listing headings.
+  static const String displayFontFamily = 'Fraunces';
+
+  static TextStyle display(double size, Color color) => TextStyle(
+    fontFamily: displayFontFamily,
+    fontFamilyFallback: const ['Georgia', 'serif'],
+    fontSize: size,
+    fontWeight: FontWeight.w600,
+    color: color,
+    height: 1.12,
+    letterSpacing: -0.3,
+  );
+
   static ThemeData get light => _build(AppColors.light, Brightness.light);
   static ThemeData get dark => _build(AppColors.dark, Brightness.dark);
 
@@ -61,8 +74,9 @@ class AppTheme {
         ),
       ),
       textTheme: TextTheme(
-        headlineMedium: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: c.textPrimary, height: 1.2),
-        headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: c.textPrimary, height: 1.25),
+        headlineLarge: display(32, c.textPrimary),
+        headlineMedium: display(28, c.textPrimary),
+        headlineSmall: display(23, c.textPrimary),
         titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: c.textPrimary),
         titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.textPrimary),
         titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.textPrimary),

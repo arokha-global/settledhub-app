@@ -9,7 +9,7 @@ class Validators {
   static String? email(String? v) {
     final s = v?.trim() ?? '';
     if (s.isEmpty) return 'Enter your email';
-    if (!_email.hasMatch(s)) return 'Enter a valid email address';
+    if (!_email.hasMatch(s)) return 'Please enter a valid email address';
     return null;
   }
 

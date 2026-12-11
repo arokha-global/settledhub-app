@@ -92,7 +92,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Or sign in with email'), findsOneWidget);
+    expect(find.text('OR SIGN IN WITH EMAIL'), findsOneWidget);
     await tester.tap(find.text('Continue with Google'));
     verify(() => auth.add(const AuthGoogleSignInRequested())).called(1);
   });

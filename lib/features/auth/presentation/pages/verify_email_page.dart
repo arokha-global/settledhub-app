@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/auth_widgets.dart';
 
@@ -29,7 +28,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     try {
       await context.read<AuthBloc>().repository.resendVerification(email: widget.email);
       _ok = true;
-      _result = 'Sent again. Check your inbox and spam folder.';
+      _result = 'If an account exists, a new verification email has been sent.';
     } catch (e) {
       _ok = false;
       _result = e.toString();
@@ -41,24 +40,32 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
+      icon: Icons.mail_outline,
       title: AppStrings.verifyEmailTitle,
-      subtitle: AppStrings.verifyEmailBody.replaceFirst('{email}', widget.email.isEmpty ? 'your email' : widget.email),
+      subtitle: widget.email.isEmpty
+          ? AppStrings.verifyEmailBody
+          : "We've sent a verification link to ${widget.email}. Click the link to verify your account.",
+      footer: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => context.go(RouteNames.signIn),
+          icon: const Icon(Icons.arrow_back, size: 18),
+          label: const Text('Back to sign in'),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.mark_email_read_outlined, size: 64),
-          const SizedBox(height: 24),
-          if (_result != null)
-            FormBanner(message: _result!, kind: _ok ? BannerKind.success : BannerKind.error),
-          AppButton(label: 'I have verified, sign in', onPressed: () => context.go(RouteNames.signIn)),
-          const SizedBox(height: 12),
-          if (widget.email.isNotEmpty)
-            AppButton(
-              label: 'Resend email',
-              outlined: true,
-              loading: _sending,
-              onPressed: _resend,
+          if (_result != null) FormBanner(message: _result!, kind: _ok ? BannerKind.success : BannerKind.error),
+          AuthPrimaryButton(label: 'Continue to Sign In', onPressed: () => context.go(RouteNames.signIn)),
+          if (widget.email.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: const StadiumBorder()),
+              onPressed: _sending ? null : _resend,
+              child: Text(_sending ? 'Sending...' : 'Resend verification email'),
             ),
+          ],
         ],
       ),
     );

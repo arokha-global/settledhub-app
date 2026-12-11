@@ -3,19 +3,19 @@ class AppStrings {
   AppStrings._();
 
   static const String tagline = 'Everything you need to settle in the UK.';
-  static const String signInTitle = 'Welcome back';
-  static const String signInSubtitle = 'Sign in to your SettledHub account';
-  static const String signUpTitle = 'Create your account';
-  static const String signUpSubtitle = 'Join students settling in across the UK';
+  static const String signInTitle = 'Sign In';
+  static const String signInSubtitle = 'Enter your credentials to access your account';
+  static const String signUpTitle = 'Sign Up';
+  static const String signUpSubtitle = 'Join a growing community of students settling in the UK';
+  static const String providerDisclaimer =
+      'SettledHub is a platform that helps users discover and contact independent providers. We do not provide '
+      'services, accept bookings, or process payments. Any agreement is made directly between users and providers.';
   static const String verifyEmailTitle = 'Check your email';
   static const String verifyEmailBody =
-      'We sent a verification link to {email}. Open it on this phone or any device, '
-      'then come back and sign in.';
+      "We've sent a verification link to your email address. Click the link to verify your account.";
   static const String forgotTitle = 'Reset your password';
-  static const String forgotBody =
-      'Enter your account email and we will send you a link to set a new password.';
-  static const String forgotSent =
-      'If an account exists for that email, a reset link is on its way.';
+  static const String forgotBody = "Enter your email and we'll send you a reset link";
+  static const String forgotSent = 'If an account exists for that email, a reset link is on its way.';
   static const String messagesEmpty =
       'No conversations yet. When you enquire about a listing, replies will appear here.';
   static const String notificationsEmpty = 'You are all caught up.';

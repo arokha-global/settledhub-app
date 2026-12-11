@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utils/validators.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/auth_widgets.dart';
@@ -66,11 +65,12 @@ class _LoginPageState extends State<LoginPage> {
       builder: (context, state) {
         final loading = state is AuthLoading;
         return AuthScaffold(
+          eyebrow: 'Welcome back',
           title: AppStrings.signInTitle,
           subtitle: AppStrings.signInSubtitle,
           footer: AuthSwitchLink(
             text: "Don't have an account?",
-            action: 'Sign up',
+            action: 'Sign up free',
             onTap: () => context.go(RouteNames.signUp),
           ),
           child: Form(
@@ -79,10 +79,7 @@ class _LoginPageState extends State<LoginPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (state is AuthUnauthenticated && state.sessionExpired)
-                  const FormBanner(
-                    message: 'Your session ended. Please sign in again.',
-                    kind: BannerKind.warning,
-                  ),
+                  const FormBanner(message: 'Your session ended. Please sign in again.', kind: BannerKind.warning),
                 if (state is AuthError)
                   FormBanner(
                     message: state.message,
@@ -98,8 +95,8 @@ class _LoginPageState extends State<LoginPage> {
                 GoogleSignInSection(dividerText: 'Or sign in with email', loading: loading),
                 AppTextField(
                   controller: _email,
-                  label: 'Email',
-                  hint: 'you@university.ac.uk',
+                  label: 'Email address',
+                  hint: 'you@example.com',
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.email],
@@ -119,15 +116,15 @@ class _LoginPageState extends State<LoginPage> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () => context.push(RouteNames.forgotPassword),
-                    child: const Text('Forgot password?'),
+                    child: const Text('Forgot your password?'),
                   ),
                 ),
                 const SizedBox(height: 8),
-                AppButton(label: 'Sign in', loading: loading, onPressed: _submit),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: () => context.go(RouteNames.accommodation),
-                  child: const Text('Browse without an account'),
+                AuthPrimaryButton(
+                  label: 'Sign in',
+                  loadingLabel: 'Signing in...',
+                  loading: loading,
+                  onPressed: _submit,
                 ),
               ],
             ),

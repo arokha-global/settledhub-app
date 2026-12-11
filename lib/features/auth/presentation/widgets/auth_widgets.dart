@@ -83,7 +83,7 @@ class FormBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(message, style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
-                if (action != null) action!,
+                ?action,
               ],
             ),
           ),

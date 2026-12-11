@@ -80,7 +80,7 @@ class CsrfInterceptor extends QueuedInterceptor {
     final fromBody = body is Map && body['data'] is Map ? body['data']['csrfToken'] : null;
     final token = fromBody is String && fromBody.isNotEmpty
         ? fromBody
-        : SessionCookies.csrfToken(res.headers[Headers.setCookieHeader]);
+        : SessionCookies.csrfToken(res.headers['set-cookie']);
     if (token != null) await _storage.setCsrfToken(token);
     return token;
   }

@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -22,7 +21,7 @@ class AuthRemoteDataSource {
       ApiEndpoints.login,
       data: {'email': email, 'password': password},
     );
-    final cookies = res.headers[Headers.setCookieHeader];
+    final cookies = res.headers['set-cookie'];
     final token = SessionCookies.sessionToken(cookies);
     if (token == null) {
       throw ApiException('Sign-in worked but no session came back. Please try again.');
@@ -40,7 +39,7 @@ class AuthRemoteDataSource {
       'name': name,
       'email': email,
       'password': password,
-      if (university != null) 'university': university,
+      'university': ?university,
     });
     final data = J.map(J.unwrap(body));
     return J.str(data['message'], 'Account created. Please verify your email.');

@@ -15,8 +15,13 @@ class AuthRepositoryImpl implements AuthRepository {
   final SecureStorage _storage;
 
   @override
-  Future<UserEntity> login({required String email, required String password}) async {
-    final tokens = await _remote.login(email: email, password: password);
+  Future<UserEntity> login({required String email, required String password}) async =>
+      _persist(await _remote.login(email: email, password: password));
+
+  @override
+  Future<UserEntity> googleSignIn({required String idToken}) async => _persist(await _remote.googleSignIn(idToken));
+
+  Future<UserEntity> _persist(LoginTokens tokens) async {
     await _storage.clearSession();
     await _storage.setAccessToken(tokens.sessionToken);
     if (tokens.csrfToken != null) await _storage.setCsrfToken(tokens.csrfToken!);

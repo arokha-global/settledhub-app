@@ -1,4 +1,6 @@
 
+import 'package:dio/dio.dart' show Response;
+
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/json.dart';
@@ -16,11 +18,14 @@ class AuthRemoteDataSource {
 
   final ApiClient _api;
 
-  Future<LoginTokens> login({required String email, required String password}) async {
-    final res = await _api.postRaw(
-      ApiEndpoints.login,
-      data: {'email': email, 'password': password},
-    );
+  Future<LoginTokens> login({required String email, required String password}) async =>
+      _tokens(await _api.postRaw(ApiEndpoints.login, data: {'email': email, 'password': password}));
+
+  /// Native Google sign-in: the backend verifies [idToken] and sets the same session cookie as login.
+  Future<LoginTokens> googleSignIn(String idToken) async =>
+      _tokens(await _api.postRaw(ApiEndpoints.googleMobile, data: {'idToken': idToken}));
+
+  LoginTokens _tokens(Response<dynamic> res) {
     final cookies = res.headers['set-cookie'];
     final token = SessionCookies.sessionToken(cookies);
     if (token == null) {

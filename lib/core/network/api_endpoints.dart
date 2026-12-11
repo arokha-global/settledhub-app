@@ -6,6 +6,7 @@ class ApiEndpoints {
   // ----- Auth (backend-settledhub/src/auth/auth.controller.ts) ---------------
   static const String signup = '/auth/signup';
   static const String login = '/auth/callback/credentials';
+  static const String googleMobile = '/auth/google/mobile';
   static const String signout = '/auth/signout';
   static const String session = '/auth/session';
   static const String csrf = '/auth/csrf';

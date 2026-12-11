@@ -95,6 +95,7 @@ class _LoginPageState extends State<LoginPage> {
                         : null,
                   ),
                 if (_info != null) FormBanner(message: _info!, kind: BannerKind.success),
+                GoogleSignInSection(dividerText: 'Or sign in with email', loading: loading),
                 AppTextField(
                   controller: _email,
                   label: 'Email',

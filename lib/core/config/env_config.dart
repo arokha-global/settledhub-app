@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Environment config, set at build time with --dart-define, e.g.
 ///
 ///   flutter build appbundle --release \
@@ -16,6 +18,19 @@ class EnvConfig {
     'API_BASE_URL',
     defaultValue: 'https://settledhub.com/api',
   );
+
+  // OAuth "Web application" client ID, the same value as the backend's GOOGLE_CLIENT_ID.
+  // Android returns no ID token without it. Public, never the client secret.
+  static const String googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+
+  // OAuth "iOS" client ID (bundle com.settledhub.app). When set, also add its reversed ID
+  // (com.googleusercontent.apps.<...>) as a URL scheme in ios/Runner/Info.plist, or the sheet crashes.
+  static const String googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+
+  /// Shows "Continue with Google". Off until POST /auth/google/mobile is live and the client IDs are set.
+  static bool get googleSignInEnabled =>
+      googleWebClientId.isNotEmpty &&
+      (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS || googleIosClientId.isNotEmpty);
 
   static bool get isDev => env == 'dev';
   static bool get isStaging => env == 'staging';

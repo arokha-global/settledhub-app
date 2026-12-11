@@ -90,7 +90,8 @@ from the dashboard's app bar. The other services open from **Explore** (compass 
 on the Stays and Dashboard app bars) so the bottom bar stays at five tabs.
 
 Not migrated yet: loans budget planner, scholarships and articles (open on the website),
-posting listings, Google sign-in, admin.
+posting jobs, events, cars and adviser profiles (open on the website), admin.
+Google sign-in is built but hidden until the backend endpoint exists (see below).
 
 Notes from the migration:
 - Marketplace prices are stored in **pence** (the website divides by 100); rent and
@@ -158,6 +159,15 @@ Its `JwtAuthGuard` also accepts `Authorization: Bearer`. So the app works like t
    when the server returns a 403 (`CsrfInterceptor`).
 4. There is no refresh token. When the JWT expires, or a protected call returns 401,
    the app clears the session and returns the user to sign-in with a short message.
+
+### Google sign-in (behind a flag)
+
+"Continue with Google" on sign-in and sign-up uses `google_sign_in` to get an ID token
+and posts it to `POST /auth/google/mobile`. That endpoint returns the same session
+cookies as email sign-in. **The endpoint does not exist yet**: the proposal, with code,
+is in [docs/backend/google-mobile-auth.md](docs/backend/google-mobile-auth.md). The
+button appears only when the build passes `--dart-define=GOOGLE_WEB_CLIENT_ID=...` (and
+`GOOGLE_IOS_CLIENT_ID` on iOS), so the app is safe to ship before then.
 
 Suggested later backend improvement: return `{ token }` in the login body for mobile
 clients and skip CSRF for bearer-authenticated requests. That removes the cookie parsing.

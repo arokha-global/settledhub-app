@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/session/session_events.dart';
+import '../../data/datasources/google_id_token_source.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/login_usecase.dart';
@@ -15,11 +16,13 @@ export 'auth_event.dart';
 export 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc([AuthRepository? repository])
+  AuthBloc([AuthRepository? repository, GoogleIdTokenSource? google])
       : _repository = repository ?? AuthRepositoryImpl(),
+        _google = google ?? const GoogleIdTokenSource(),
         super(const AuthInitial()) {
     on<AuthCheckRequested>(_onCheck);
     on<AuthLoginRequested>(_onLogin);
+    on<AuthGoogleSignInRequested>(_onGoogle);
     on<AuthRegisterRequested>(_onRegister);
     on<AuthLogoutRequested>(_onLogout);
     on<AuthUserRefreshRequested>(_onRefresh);
@@ -30,6 +33,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   final AuthRepository _repository;
+  final GoogleIdTokenSource _google;
   late final LoginUseCase _login = LoginUseCase(_repository);
   late final RegisterUseCase _register = RegisterUseCase(_repository);
   late final LogoutUseCase _logout = LogoutUseCase(_repository);
@@ -58,6 +62,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } catch (e) {
       final msg = _message(e);
       emit(AuthError(msg, needsVerification: isUnverified(msg), email: event.email.trim()));
+    }
+  }
+
+  Future<void> _onGoogle(AuthGoogleSignInRequested event, Emitter<AuthState> emit) async {
+    emit(const AuthLoading());
+    try {
+      final idToken = await _google.pick();
+      if (idToken == null) {
+        emit(const AuthUnauthenticated());
+        return;
+      }
+      emit(AuthAuthenticated(await _repository.googleSignIn(idToken: idToken)));
+    } catch (e) {
+      emit(AuthError(_message(e)));
     }
   }
 

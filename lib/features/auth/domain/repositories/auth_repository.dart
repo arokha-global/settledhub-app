@@ -6,6 +6,9 @@ abstract class AuthRepository {
   /// message (e.g. "Please verify your email address").
   Future<UserEntity> login({required String email, required String password});
 
+  /// Signs in with a Google ID token (POST /auth/google/mobile) and stores the session.
+  Future<UserEntity> googleSignIn({required String idToken});
+
   /// Creates the account; the backend emails a verification link.
   /// Returns the backend's message.
   Future<String> register({

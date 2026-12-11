@@ -63,6 +63,7 @@ class _RegisterPageState extends State<RegisterPage> {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthVerificationSent) context.go(RouteNames.verifyEmail, extra: state);
+        if (state is AuthAuthenticated) context.go(RouteNames.dashboard);
       },
       builder: (context, state) {
         return AuthScaffold(
@@ -79,6 +80,7 @@ class _RegisterPageState extends State<RegisterPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (state is AuthError) FormBanner(message: state.message),
+                GoogleSignInSection(dividerText: 'Or sign up with email', loading: state is AuthLoading),
                 AppTextField(
                   controller: _name,
                   label: 'Full name',

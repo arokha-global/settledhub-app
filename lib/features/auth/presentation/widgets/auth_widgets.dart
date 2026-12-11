@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/config/env_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/brand.dart';
+import '../bloc/auth_bloc.dart';
 
 /// Shared layout for sign-in / sign-up / reset screens: logo, title, form card.
 class AuthScaffold extends StatelessWidget {
@@ -110,6 +113,45 @@ class AuthSwitchLink extends StatelessWidget {
       children: [
         Text(text, style: Theme.of(context).textTheme.bodyMedium),
         TextButton(onPressed: onTap, child: Text(action)),
+      ],
+    );
+  }
+}
+
+/// Website's "Continue with Google" button and "Or … with email" divider.
+/// Renders nothing unless EnvConfig.googleSignInEnabled.
+class GoogleSignInSection extends StatelessWidget {
+  const GoogleSignInSection({super.key, required this.dividerText, required this.loading, this.enabled});
+
+  final String dividerText;
+  final bool loading;
+
+  /// Overrides the build flag (tests).
+  final bool? enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!(enabled ?? EnvConfig.googleSignInEnabled)) return const SizedBox.shrink();
+    final muted = Theme.of(context).textTheme.bodySmall;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton.icon(
+          onPressed: loading ? null : () => context.read<AuthBloc>().add(const AuthGoogleSignInRequested()),
+          icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF4285F4))),
+          label: const Text('Continue with Google'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(dividerText, style: muted)),
+              const Expanded(child: Divider()),
+            ],
+          ),
+        ),
       ],
     );
   }

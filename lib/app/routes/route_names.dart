@@ -28,6 +28,12 @@ class RouteNames {
   static const String editProfile = '/dashboard/profile/edit';
   static const String saved = '/dashboard/saved';
   static const String myListings = '/dashboard/listings';
+  static const String postAccommodation = '/dashboard/accommodation/new';
+  static const String postMarketplace = '/dashboard/marketplace/new';
+  static const String editAccommodation = '/dashboard/accommodation/:id/edit';
+  static const String editMarketplace = '/dashboard/marketplace/:id/edit';
+  static String editAccommodationPath(String id) => '/dashboard/accommodation/$id/edit';
+  static String editMarketplacePath(String id) => '/dashboard/marketplace/$id/edit';
 
   // Explore hub and its modules (pushed over the tabs)
   static const String explore = '/explore';

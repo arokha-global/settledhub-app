@@ -43,6 +43,9 @@ class ApiEndpoints {
   static const String carRentals = '/v1/car-rentals';
   static String carRentalById(String id) => '/v1/car-rentals/$id';
 
+  // ----- Uploads (images up to 5 MB, multipart field "file")
+  static const String uploadDocument = '/v1/upload/document';
+
   // ----- Blog
   static const String blogs = '/v1/blogs/public';
   static const String blogCategories = '/v1/blogs/public/categories';

@@ -1,0 +1,87 @@
+// Copied from the website's lib/marketplace-categories.ts.
+
+/// Category value -> subcategories (value, label), in website order.
+const Map<String, List<(String, String)>> kMarketplaceSubcategories = {
+  'electronics': [
+    ('phones-tablets', 'Phones & Tablets'),
+    ('laptops-computers', 'Laptops & Computers'),
+    ('tvs-audio', 'TVs & Audio'),
+    ('gaming', 'Gaming'),
+    ('cameras', 'Cameras'),
+    ('accessories', 'Accessories'),
+    ('other', 'Other'),
+  ],
+  'furniture': [
+    ('sofas-chairs', 'Sofas & Chairs'),
+    ('beds-mattresses', 'Beds & Mattresses'),
+    ('tables-desks', 'Tables & Desks'),
+    ('storage', 'Storage & Shelving'),
+    ('other', 'Other'),
+  ],
+  'books': [
+    ('textbooks', 'Textbooks'),
+    ('fiction', 'Fiction'),
+    ('non-fiction', 'Non-Fiction'),
+    ('study-materials', 'Study Materials'),
+    ('other', 'Other'),
+  ],
+  'clothing': [
+    ('mens', 'Men\'s'),
+    ('womens', 'Women\'s'),
+    ('unisex', 'Unisex'),
+    ('shoes', 'Shoes'),
+    ('bags-accessories', 'Bags & Accessories'),
+    ('other', 'Other'),
+  ],
+  'vehicles': [
+    ('bikes', 'Bikes & Cycles'),
+    ('scooters', 'Scooters'),
+    ('car-parts', 'Car Parts & Accessories'),
+    ('other', 'Other'),
+  ],
+  'home-appliances': [
+    ('kitchen-appliances', 'Kitchen Appliances'),
+    ('cleaning', 'Cleaning (Vacuum, etc.)'),
+    ('heating-cooling', 'Heating & Cooling'),
+    ('small-appliances', 'Small Appliances'),
+    ('other', 'Other'),
+  ],
+  'garden': [
+    ('plants-seeds', 'Plants & Seeds'),
+    ('garden-tools', 'Garden Tools'),
+    ('outdoor-furniture', 'Outdoor Furniture'),
+    ('bbq-outdoor', 'BBQ & Outdoor'),
+    ('other', 'Other'),
+  ],
+  'sports': [
+    ('gym-equipment', 'Gym Equipment'),
+    ('cycling', 'Cycling'),
+    ('water-sports', 'Water Sports'),
+    ('team-sports', 'Team Sports'),
+    ('outdoor-sports', 'Outdoor Sports'),
+    ('other', 'Other'),
+  ],
+  'hobbies': [
+    ('art-supplies', 'Art Supplies'),
+    ('crafts', 'Crafts'),
+    ('musical-instruments', 'Musical Instruments'),
+    ('collectibles', 'Collectibles'),
+    ('other', 'Other'),
+  ],
+  'kitchen': [
+    ('cookware', 'Cookware'),
+    ('tableware', 'Tableware'),
+    ('small-appliances', 'Small Appliances'),
+    ('utensils', 'Utensils'),
+    ('other', 'Other'),
+  ],
+  'baby-kids': [
+    ('baby-gear', 'Baby Gear'),
+    ('toys', 'Toys'),
+    ('kids-clothing', 'Kids Clothing'),
+    ('nursery', 'Nursery'),
+    ('other', 'Other'),
+  ],
+  'health-beauty': [('skincare', 'Skincare'), ('haircare', 'Haircare'), ('fitness', 'Fitness'), ('other', 'Other')],
+  'other': [('other', 'Other')],
+};

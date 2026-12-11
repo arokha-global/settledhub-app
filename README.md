@@ -75,7 +75,9 @@ test/                      logic, bloc and widget tests
 | `/airport-pickup/request` | Request a driver: same fields, options, validation and messages; postcode fills the city (postcodes.io) | `POST /v1/airport-pickup/requests` |
 | `/advisory` | Adviser directory: Legal / Financial / Immigration / Career tabs, language, mode, city and max-rate filters, search | `GET /v1/advisers` |
 | `/advisory/:id` | Adviser profile, contact (email, phone), related advisers, share, open on website | `GET /v1/advisers/:id` |
-| `/dashboard/listings` | My listings across modules: module chips, status filter, search, view, edit (website for now), Mark Sold/Filled, Deactivate, Delete | `GET /v1/users/me/listings`, `PATCH`/`DELETE /v1/accommodation/:id`, `DELETE /v1/events/:id` |
+| `/dashboard/listings` | My listings across modules: module chips, status filter, search, view, edit (in app for accommodation and marketplace), Mark Sold/Filled, Deactivate, Delete | `GET /v1/users/me/listings`, `PATCH`/`DELETE /v1/accommodation/:id`, `DELETE /v1/events/:id` |
+| `/dashboard/accommodation/new`, `/dashboard/accommodation/:id/edit` | Post or edit accommodation: the website's 6 steps, postcode lookup (postcodes.io), up to 10 photos | `POST /v1/upload/document`, `POST`/`PATCH /v1/accommodation` |
+| `/dashboard/marketplace/new`, `/dashboard/marketplace/:id/edit` | Post or edit a marketplace item: category and subcategory, price in £ (sent in pence), up to 8 photos | `POST /v1/upload/document`, `POST`/`PATCH /v1/marketplace` |
 | `/dashboard/saved` | Saved items grouped by type, type chips, open, remove | `GET`/`POST /v1/users/me/saved` |
 | `/blog`, `/blog/category/:slug` | Articles newest first, category chips, search, load more | `GET /v1/blogs/public`, `GET /v1/blogs/public/categories` |
 | `/blog/:slug` | Article: sections rendered natively from sanitised HTML (no WebView), FAQs, recent posts, share | `GET /v1/blogs/public/:slug` |
@@ -117,6 +119,12 @@ Notes from the migration:
   accommodation endpoint for every module, and its "Pending" filter sends `PENDING`,
   missing `PENDING_REVIEW`; the app filters on the device instead. With no module
   filter the API returns at most 50 listings per module.
+- Posting: same fields, options and payload as the website's create forms. New listings
+  go in as `PENDING_REVIEW`; edits leave the status alone, as the website does, so an
+  edited live listing stays live without another review. Photos upload one by one
+  before the listing is saved. The website labels rent and deposit in €; the app uses
+  £ (the API stores pounds). Supporting documents are left to the website. Jobs,
+  events, cars and advisers are still posted on the website.
 - Saved: `GET /v1/users/me/saved` has no lookup for `STORE`, so saved local stores
   always come back "unavailable" (backend bug); the website also links them by id,
   but store pages are by slug.

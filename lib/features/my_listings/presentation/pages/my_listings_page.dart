@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/detail_widgets.dart';
 import '../../../dashboard/data/models/dashboard_models.dart';
+import '../../../post_listing/presentation/widgets/post_listing_sheet.dart';
 import '../cubit/my_listings_cubit.dart';
 
 /// My listings (website: /dashboard/listings). Signed-in only.
@@ -34,7 +34,7 @@ class _MyListingsView extends StatelessWidget {
           IconButton(
             tooltip: 'Post new listing',
             icon: const Icon(Icons.add),
-            onPressed: () => openExternal(context, Uri.parse('${AppConfig.websiteUrl}/post')),
+            onPressed: () => _post(context),
           ),
         ],
       ),
@@ -120,7 +120,7 @@ class _MyListingsView extends StatelessWidget {
                     : "You haven't posted any listings yet. Get started!",
                 action: s.all.isEmpty
                     ? FilledButton(
-                        onPressed: () => openExternal(context, Uri.parse('${AppConfig.websiteUrl}/post')),
+                        onPressed: () => _post(context),
                         child: const Text('Post new listing'),
                       )
                     : null,
@@ -339,8 +339,9 @@ class _ListingRow extends StatelessWidget {
   }
 }
 
-/// In-app edit form route for [l], when the app has one.
-String? editPathFor(MyListing l) => null;
+Future<void> _post(BuildContext context) async {
+  if (await showPostListingSheet(context) && context.mounted) context.read<MyListingsCubit>().load();
+}
 
 class _Empty extends StatelessWidget {
   const _Empty({required this.icon, required this.title, required this.message, this.action});

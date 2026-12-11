@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/routes/deep_links.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../shared/widgets/detail_widgets.dart';
 import '../data/notifications_models.dart';
@@ -22,6 +23,7 @@ String? appRouteForLink(String link) {
     final segments = uri.pathSegments;
     return segments.length == 3 ? RouteNames.disputePath(segments[2]) : RouteNames.disputes;
   }
+  if (path.startsWith(RouteNames.partnerHub)) return RouteNames.partnerHub;
   if (path.startsWith(RouteNames.myListings)) return RouteNames.myListings;
   if (path.startsWith(RouteNames.saved)) return RouteNames.saved;
   if (path.startsWith(RouteNames.onboarding)) return RouteNames.onboarding;
@@ -35,7 +37,10 @@ Future<void> openNotificationLink(BuildContext context, String? link) async {
   if (link == null || link.isEmpty) return;
   if (isExternalLink(link)) return openExternal(context, Uri.parse(link));
   final route = appRouteForLink(link);
-  if (route == null) return;
+  if (route == null) {
+    if (link.startsWith('/')) await openExternal(context, websiteUriFor(link));
+    return;
+  }
   if (route == RouteNames.dashboard) {
     context.go(route);
   } else {

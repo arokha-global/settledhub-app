@@ -134,11 +134,15 @@ bool isExternalLink(String link) => RegExp(r'^https?://', caseSensitive: false).
 enum NotificationFilter { all, unread }
 
 class NotificationsPage extends Equatable {
-  const NotificationsPage(this.items, {required this.totalPages, required this.unreadCount});
+  const NotificationsPage(this.items, {required this.totalPages, required this.unreadCount, int? total})
+    : total = total ?? items.length;
   final List<AppNotification> items;
   final int totalPages;
   final int unreadCount;
 
+  /// Matching notifications across all pages.
+  final int total;
+
   @override
-  List<Object?> get props => [items, totalPages, unreadCount];
+  List<Object?> get props => [items, totalPages, unreadCount, total];
 }

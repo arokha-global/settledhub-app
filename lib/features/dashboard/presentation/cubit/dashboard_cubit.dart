@@ -98,6 +98,8 @@ class DashboardCubit extends Cubit<DashboardState> {
     } catch (_) {}
   }
 
+  void reset() => emit(const DashboardState(loading: false));
+
   void setUnread(int count) => emit(state.copyWith(unreadCount: count));
 
   Future<void> markRead(AppNotification n) async {

@@ -17,7 +17,10 @@ class NotificationBell extends StatelessWidget {
     final unread = context.select<DashboardCubit, int>((c) => c.state.unread);
     return IconButton(
       tooltip: 'Notifications',
-      onPressed: () => context.push(RouteNames.notifications),
+      onPressed: () async {
+        await context.push(RouteNames.notifications);
+        if (context.mounted) context.read<DashboardCubit>().load();
+      },
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text(unread > 9 ? '9+' : '$unread'),

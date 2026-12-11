@@ -152,7 +152,10 @@ class _DashboardPageState extends State<DashboardPage> {
                 _SectionHeader(
                   title: 'Notifications',
                   action: state.notifications.isEmpty ? null : 'See all',
-                  onAction: () => context.push(RouteNames.notifications),
+                  onAction: () async {
+                    await context.push(RouteNames.notifications);
+                    if (context.mounted) cubit.load();
+                  },
                 ),
                 if (state.notifications.isEmpty)
                   const _EmptyCard(text: 'No notifications yet.')

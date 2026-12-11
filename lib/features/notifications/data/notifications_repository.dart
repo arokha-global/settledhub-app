@@ -26,6 +26,7 @@ class NotificationsRepository {
       J.maps(body['data']).map(AppNotification.fromJson).toList(),
       totalPages: J.integer(meta['totalPages'], 1),
       unreadCount: J.integer(meta['unreadCount']),
+      total: J.integer(meta['total']),
     );
   }
 

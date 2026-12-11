@@ -61,6 +61,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // router redirect handles protected screens; land on browse otherwise.
     if (state is AuthUnauthenticated) {
       DashboardPage.onboardingChecked = false;
+      context.read<UnreadMessagesCubit>().clear();
+      context.read<DashboardCubit>().reset();
       final path = _router.routerDelegate.currentConfiguration.uri.path;
       if (!RouteNames.isPublicPath(path)) _router.go(RouteNames.signIn);
     }

@@ -213,11 +213,12 @@ void main() {
     });
 
     test('website links open the matching screen', () {
+      expect(appRouteForLink('/dashboard/partner'), RouteNames.partnerHub);
       expect(appRouteForLink('/dashboard/messages?thread=abc'), RouteNames.messageThreadPath('abc'));
       expect(appRouteForLink('/dashboard/messages'), RouteNames.messages);
       expect(appRouteForLink('/dashboard/listings?status=rejected'), RouteNames.myListings);
       expect(appRouteForLink('/events/e1'), '/events/e1');
-      expect(appRouteForLink('/dashboard/partner/docs'), isNull);
+      expect(appRouteForLink('/dashboard/referrals'), isNull);
       expect(isExternalLink('https://example.com'), isTrue);
     });
 
@@ -238,9 +239,84 @@ void main() {
       expect(c.state.items.map((n) => n.id), ['2']);
       expect(c.state.unreadCount, 1);
 
+      final notices = <String>[];
+      final sub = c.stream.listen((s) {
+        if (s.notice != null) notices.add(s.notice!);
+      });
       await c.markAllRead();
-      expect(c.state.items.map((n) => n.id), ['2']);
-      expect(c.state.notice, 'We couldn’t mark your notifications as read. Please try again.');
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      expect(notices, ['We couldn’t mark your notifications as read. Please try again.']);
+      expect(c.state.items.map((n) => n.id), ['1', '2'], reason: 'reloaded from the server');
+    });
+
+    test('a failed mark-read rolls back only that item', () async {
+      final repo = _MockNotifications();
+      when(() => repo.page(1, NotificationFilter.all)).thenAnswer(
+        (_) async => NotificationsPage(
+          [_note('1', DateTime(2026, 12, 12)), _note('2', DateTime(2026, 12, 12))],
+          totalPages: 1,
+          unreadCount: 2,
+        ),
+      );
+      when(() => repo.markRead('1')).thenThrow(Exception('offline'));
+      when(() => repo.markRead('2')).thenAnswer((_) async {});
+      final c = NotificationsCubit(repository: repo);
+      await c.load();
+      final a = c.state.items[0];
+      final b = c.state.items[1];
+      final first = c.markRead(a);
+      await c.markRead(b);
+      await first;
+      expect(c.state.items.map((n) => n.isRead), [false, true]);
+      expect(c.state.unreadCount, 1);
+    });
+
+    test('Unread paging after reading items does not skip any', () async {
+      final repo = _MockNotifications();
+      final unread = [for (var i = 0; i < 25; i++) _note('n$i', DateTime(2026, 12, 12))];
+      when(
+        () => repo.page(1, NotificationFilter.unread),
+      ).thenAnswer((_) async => NotificationsPage(unread.take(20).toList(), totalPages: 2, unreadCount: 25, total: 25));
+      when(() => repo.markRead(any())).thenAnswer((_) async {});
+      final c = NotificationsCubit(repository: repo);
+      await c.load(filter: NotificationFilter.unread);
+      for (final n in c.state.items.take(3).toList()) {
+        await c.markRead(n);
+      }
+      final rest = unread.skip(3).toList();
+      when(
+        () => repo.page(1, NotificationFilter.unread),
+      ).thenAnswer((_) async => NotificationsPage(rest.take(20).toList(), totalPages: 2, unreadCount: 22, total: 22));
+      await c.loadMore();
+      expect(c.state.items.length, 20);
+      when(
+        () => repo.page(2, NotificationFilter.unread),
+      ).thenAnswer((_) async => NotificationsPage(rest.skip(20).toList(), totalPages: 2, unreadCount: 22, total: 22));
+      await c.loadMore();
+      expect(c.state.items.map((n) => n.id).toSet(), rest.map((n) => n.id).toSet());
+      expect(c.state.hasMore, isFalse);
+    });
+
+    test('a failed next page waits for Try again', () async {
+      final repo = _MockNotifications();
+      when(() => repo.page(1, NotificationFilter.all)).thenAnswer(
+        (_) async => NotificationsPage(
+          [for (var i = 0; i < 20; i++) _note('n$i', DateTime(2026, 12, 12), read: true)],
+          totalPages: 2,
+          unreadCount: 0,
+          total: 30,
+        ),
+      );
+      when(() => repo.page(2, NotificationFilter.all)).thenThrow(Exception('offline'));
+      final c = NotificationsCubit(repository: repo);
+      await c.load();
+      await c.loadMore();
+      expect(c.state.moreFailed, isTrue);
+      await c.loadMore();
+      verify(() => repo.page(2, NotificationFilter.all)).called(1);
+      await c.loadMore(retry: true);
+      verify(() => repo.page(2, NotificationFilter.all)).called(1);
     });
 
     test('a failed preference change rolls back', () async {

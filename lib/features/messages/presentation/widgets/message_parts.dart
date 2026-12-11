@@ -91,6 +91,7 @@ class MessageOwnerButton extends StatelessWidget {
           isScrollControlled: true,
           showDragHandle: true,
           builder: (_) => _MessageOwnerSheet(
+            title: label,
             module: module,
             listingId: listingId,
             listingTitle: listingTitle,
@@ -106,6 +107,7 @@ class MessageOwnerButton extends StatelessWidget {
 
 class _MessageOwnerSheet extends StatefulWidget {
   const _MessageOwnerSheet({
+    required this.title,
     required this.module,
     required this.listingId,
     required this.listingTitle,
@@ -114,6 +116,7 @@ class _MessageOwnerSheet extends StatefulWidget {
     required this.router,
   });
 
+  final String title;
   final MessageModule module;
   final String listingId;
   final String listingTitle;
@@ -180,7 +183,7 @@ class _MessageOwnerSheetState extends State<_MessageOwnerSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Message the owner', style: theme.textTheme.titleLarge),
+          Text(widget.title, style: theme.textTheme.titleLarge),
           const SizedBox(height: 6),
           Text(
             'Your message goes to their SettledHub inbox. Your email and phone number stay private.',

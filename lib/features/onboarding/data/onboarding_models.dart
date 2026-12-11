@@ -143,7 +143,7 @@ class OnboardingValues extends Equatable {
   factory OnboardingValues.fromProfile(OnboardingProfile p) => OnboardingValues(
     university: p.university ?? '',
     city: p.city ?? '',
-    arrivalDate: p.arrivalDate == null ? null : dayOnly(p.arrivalDate!.toLocal()),
+    arrivalDate: p.arrivalDate == null ? null : dayOnly(p.arrivalDate!.toUtc()),
     interests: p.interests,
   );
 

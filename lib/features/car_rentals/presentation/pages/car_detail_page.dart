@@ -260,6 +260,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
               ownerId: car.ownerId,
               listingTitle: car.detailTitle,
               returnPath: RouteNames.carDetailPath(car.id),
+              label: 'Message the seller',
             ),
             ReportProblemButton(
               subject: DisputeSubject(

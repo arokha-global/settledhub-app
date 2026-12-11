@@ -38,7 +38,7 @@ class _OnboardingView extends StatelessWidget {
         context.read<AuthBloc>().add(const AuthUserRefreshRequested());
         context.read<DashboardCubit>().load();
       } catch (_) {}
-      context.go(RouteNames.dashboard);
+      context.canPop() ? context.pop() : context.go(RouteNames.dashboard);
     } else if (s.status == OnboardingStatus.ready && s.message != null && s.saving == null) {
       messenger.showSnackBar(SnackBar(content: Text(s.message!)));
     }

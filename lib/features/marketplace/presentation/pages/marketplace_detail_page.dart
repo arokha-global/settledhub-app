@@ -221,6 +221,7 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
               ownerId: item.ownerId,
               listingTitle: item.title,
               returnPath: RouteNames.marketplaceDetailPath(item.id),
+              label: 'Message the seller',
             ),
             ReportProblemButton(
               subject: DisputeSubject(

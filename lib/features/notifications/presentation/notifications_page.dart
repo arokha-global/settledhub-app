@@ -40,7 +40,8 @@ class _NotificationsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<NotificationsCubit, NotificationsState>(
-      listenWhen: (a, b) => a.unreadCount != b.unreadCount || (b.notice != null && a.notice != b.notice),
+      listenWhen: (a, b) =>
+          (a.loading && !b.loading) || a.unreadCount != b.unreadCount || (b.notice != null && a.notice != b.notice),
       listener: (context, s) {
         _syncBell(context, s.unreadCount);
         if (s.notice != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.notice!)));
@@ -168,6 +169,10 @@ class _NotificationsView extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Center(child: CircularProgressIndicator()),
+              )
+            else if (s.moreFailed)
+              Center(
+                child: TextButton(onPressed: () => cubit.loadMore(retry: true), child: const Text('Try again')),
               ),
           ],
         ),

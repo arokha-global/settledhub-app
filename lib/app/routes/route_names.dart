@@ -31,12 +31,17 @@ class RouteNames {
   static const String explore = '/explore';
   static const String events = '/events';
   static const String eventDetail = '/events/:id';
+  static const String localStores = '/local-stores';
+  static const String localStoreDetail = '/local-stores/:slug';
+  static const String storeClaim = '/local-stores/:slug/claim/:code';
 
   static String accommodationDetailPath(String id) => '/accommodation/$id';
   static String jobDetailPath(String id) => '/jobs/$id';
   static String jobApplyPath(String id) => '/jobs/$id/apply';
   static String marketplaceDetailPath(String id) => '/marketplace/$id';
   static String eventDetailPath(String id) => '/events/$id';
+  static String localStorePath(String slug) => '/local-stores/$slug';
+  static String storeClaimPath(String slug, String code) => '/local-stores/$slug/claim/${Uri.encodeComponent(code)}';
 
   /// Sign-in that returns to [from] afterwards.
   static String signInFrom(String from) => '$signIn?from=${Uri.encodeQueryComponent(from)}';
@@ -52,5 +57,5 @@ class RouteNames {
   /// Job applications are public too: the backend accepts guest applications.
   static bool isPublicPath(String path) =>
       isAuthPath(path) ||
-      [accommodation, jobs, marketplace, explore, events].any((p) => path == p || path.startsWith('$p/'));
+      [accommodation, jobs, marketplace, explore, events, localStores].any((p) => path == p || path.startsWith('$p/'));
 }

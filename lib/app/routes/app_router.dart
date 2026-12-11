@@ -20,6 +20,10 @@ import '../../features/events/presentation/pages/event_detail_page.dart';
 import '../../features/events/presentation/pages/events_list_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
 import '../../features/jobs/data/models/job_model.dart';
+import '../../features/local_stores/data/models/local_store.dart';
+import '../../features/local_stores/presentation/pages/local_store_detail_page.dart';
+import '../../features/local_stores/presentation/pages/local_stores_page.dart';
+import '../../features/local_stores/presentation/pages/store_claim_page.dart';
 import '../../features/jobs/presentation/pages/job_apply_page.dart';
 import '../../features/jobs/presentation/pages/job_detail_page.dart';
 import '../../features/jobs/presentation/pages/jobs_list_page.dart';
@@ -178,6 +182,22 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
           (s) => EventDetailPage(
             id: s.pathParameters['id']!,
             preview: s.extra is EventItem ? s.extra as EventItem : null,
+          ),
+        ),
+        _page(RouteNames.localStores, (_) => const LocalStoresPage()),
+        _page(
+          RouteNames.localStoreDetail,
+          (s) => LocalStoreDetailPage(
+            slug: s.pathParameters['slug']!,
+            preview: s.extra is LocalStore ? s.extra as LocalStore : null,
+          ),
+        ),
+        _page(
+          RouteNames.storeClaim,
+          (s) => StoreClaimPage(
+            slug: s.pathParameters['slug']!,
+            code: s.pathParameters['code']!,
+            preview: s.extra is (LocalStore?, StorePromotion) ? s.extra as (LocalStore?, StorePromotion) : null,
           ),
         ),
       ],

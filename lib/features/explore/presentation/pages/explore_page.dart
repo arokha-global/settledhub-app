@@ -15,6 +15,12 @@ class ExploreModule {
 /// The website's other services, kept off the bottom bar (which stays at five tabs).
 const List<ExploreModule> kExploreModules = [
   ExploreModule('Events', 'Discover events happening in your city', Icons.event_outlined, RouteNames.events),
+  ExploreModule(
+    'Local Stores',
+    'Local shops with exclusive student discount codes',
+    Icons.storefront_outlined,
+    RouteNames.localStores,
+  ),
 ];
 
 /// Explore hub (opened from the Stays tab and the dashboard). Public.

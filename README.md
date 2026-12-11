@@ -67,12 +67,15 @@ test/                      logic, bloc and widget tests
 | (none) | **Explore** hub, opened from the Stays and Dashboard app bars | none |
 | `/events` | Browse with search, category, city, dates, free / online only, sort | `GET /v1/events` |
 | `/events/:id` | Banner, details, passes info (phone, WhatsApp, links), organiser, related, save, share | `GET /v1/events/:id` |
+| `/local-stores` | Browse with search, category and city (server-side, paged) | `GET /v1/local-stores` |
+| `/local-stores/:slug` | Address, directions (Google Maps), call / email / website, promo codes with copy, save, share | `GET /v1/local-stores/:slug` |
+| `/local-stores/:slug/claim/:code` | Claim QR (same URL as the website's QR), claim-card download on the website | same |
 
 Tabs: Stays · Jobs · Market · Dashboard · Profile. Messages and notifications open
 from the dashboard's app bar. The other services open from **Explore** (compass icon
 on the Stays and Dashboard app bars) so the bottom bar stays at five tabs.
 
-Not migrated yet: advisory, loans, local stores, airport pickup, car rentals,
+Not migrated yet: advisory, loans, airport pickup, car rentals,
 blog, posting listings, Google sign-in, admin.
 
 Notes from the migration:
@@ -86,6 +89,11 @@ Notes from the migration:
   was deprecated), so the app shows the organiser's "For Passes and more Info" contacts.
 - `GET /v1/events` only returns upcoming events until a `dateFrom`/`dateTo` is sent;
   then it drops that rule. The app always pairs a "to" date with today as "from".
+- Local stores: the website loads only the first 60 stores and filters them in the
+  browser; the app filters on the server and pages, so it shows every store. The
+  website's "Write a Review", "Report this store" and "Open now" are placeholders
+  with no API behind them, so the app leaves them out. Expired promo codes are
+  marked "Expired" and cannot be claimed (the website still lists them as active).
 - Job CVs must be PDF, Word, Markdown or an image, up to 5 MB. The app sets the
   file's MIME type explicitly because the backend checks it.
 

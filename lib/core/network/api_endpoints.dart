@@ -35,6 +35,10 @@ class ApiEndpoints {
   static const String events = '/v1/events';
   static String eventById(String id) => '/v1/events/$id';
 
+  // ----- Local stores (opened by slug; page pagination) --------------------
+  static const String localStores = '/v1/local-stores';
+  static String localStoreBySlug(String slug) => '/v1/local-stores/${Uri.encodeComponent(slug)}';
+
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
   static const String notificationsReadAll = '/v1/notifications/read-all';

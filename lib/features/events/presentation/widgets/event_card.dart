@@ -25,9 +25,9 @@ class EventCard extends StatelessWidget {
               width: 96,
               height: 128,
               child: event.bannerImage == null
-                  ? const ColoredBox(
-                      color: AppColors.primaryLight,
-                      child: Center(child: Icon(Icons.event_outlined, size: 32, color: AppColors.primary)),
+                  ? ColoredBox(
+                      color: context.colors.primaryLight,
+                      child: Center(child: Icon(Icons.event_outlined, size: 32, color: context.colors.primary)),
                     )
                   : ListingImage(url: event.bannerImage),
             ),
@@ -40,7 +40,7 @@ class EventCard extends StatelessWidget {
                     if (event.category != null)
                       Text(
                         event.categoryLabel.toUpperCase(),
-                        style: theme.textTheme.labelSmall?.copyWith(color: AppColors.primary, letterSpacing: 0.6),
+                        style: theme.textTheme.labelSmall?.copyWith(color: context.colors.primary, letterSpacing: 0.6),
                       ),
                     const SizedBox(height: 2),
                     Text(

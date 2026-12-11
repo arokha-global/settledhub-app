@@ -66,8 +66,7 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
 
   bool get _signedIn => context.read<AuthBloc>().state is AuthAuthenticated;
 
-  void _requireSignIn() =>
-      context.push(RouteNames.signInFrom(RouteNames.accommodationDetailPath(widget.id)));
+  void _requireSignIn() => context.push(RouteNames.signInFrom(RouteNames.accommodationDetailPath(widget.id)));
 
   Future<void> _toggleSave() async {
     if (!_signedIn) return _requireSignIn();
@@ -96,9 +95,9 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
       builder: (_) => EnquirySheet(listing: item, user: user, repository: _repo),
     );
     if (sent == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enquiry sent. The host will contact you soon.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enquiry sent. The host will contact you soon.')));
     }
   }
 
@@ -118,91 +117,101 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: 280,
-            actions: [
-              IconButton(
-                tooltip: 'Open on website',
-                icon: const Icon(Icons.open_in_new),
-                onPressed: () => openExternal(context, Uri.parse(AppConfig.accommodationUrl(item.id))),
-              ),
-              IconButton(
-                tooltip: _saved ? 'Remove from saved' : 'Save',
-                onPressed: _saving ? null : _toggleSave,
-                icon: Icon(_saved ? Icons.favorite : Icons.favorite_border,
-                    color: _saved ? AppColors.error : null),
-              ),
-            ],
-            flexibleSpace: FlexibleSpaceBar(background: _gallery(item)),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_error != null && !_loading)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text('Could not refresh: $_error', style: TextStyle(color: theme.colorScheme.error)),
-                    ),
-                  Text(item.title, style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: 6),
-                  if (item.locationLabel.isNotEmpty)
-                    Text([item.street, item.locationLabel].whereType<String>().join(', '),
-                        style: theme.textTheme.bodyMedium),
-                  if (item.nearestUni != null) ...[
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      const Icon(Icons.school_outlined, size: 16, color: AppColors.textTertiary),
-                      const SizedBox(width: 4),
-                      Expanded(child: Text('Near ${item.nearestUni}', style: theme.textTheme.bodySmall)),
-                    ]),
-                  ],
-                  const SizedBox(height: 16),
-                  _priceBox(item, theme),
-                  const SizedBox(height: 20),
-                  _facts(item),
-                  if (item.description != null) ...[
-                    _heading(theme, 'About this place'),
-                    Text(item.description!, style: theme.textTheme.bodyLarge),
-                  ],
-                  if (item.amenities.isNotEmpty) ...[
-                    _heading(theme, 'Amenities'),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: item.amenities.map((a) => Chip(label: Text(Formatters.label(a)))).toList(),
-                    ),
-                  ],
-                  if (item.hasBillsIncluded || item.billsDetail != null) ...[
-                    _heading(theme, 'Bills'),
-                    if (item.hasBillsIncluded)
-                      Text('Included: ${item.billsIncluded.map(Formatters.label).join(', ')}',
-                          style: theme.textTheme.bodyLarge),
-                    if (item.billsDetail != null) Text(item.billsDetail!, style: theme.textTheme.bodyMedium),
-                  ],
-                  if (item.hostName != null && item.hostName!.isNotEmpty) ...[
-                    _heading(theme, 'Listed by'),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.primaryLight,
-                        child: Text(Formatters.initials(item.hostName),
-                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              expandedHeight: 280,
+              actions: [
+                IconButton(
+                  tooltip: 'Open on website',
+                  icon: const Icon(Icons.open_in_new),
+                  onPressed: () => openExternal(context, Uri.parse(AppConfig.accommodationUrl(item.id))),
+                ),
+                IconButton(
+                  tooltip: _saved ? 'Remove from saved' : 'Save',
+                  onPressed: _saving ? null : _toggleSave,
+                  icon: Icon(
+                    _saved ? Icons.favorite : Icons.favorite_border,
+                    color: _saved ? context.colors.error : null,
+                  ),
+                ),
+              ],
+              flexibleSpace: FlexibleSpaceBar(background: _gallery(item)),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_error != null && !_loading)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text('Could not refresh: $_error', style: TextStyle(color: theme.colorScheme.error)),
                       ),
-                      title: Text(item.hostName!),
-                      subtitle: item.posterType == null ? null : Text(Formatters.label(item.posterType)),
-                    ),
+                    Text(item.title, style: theme.textTheme.headlineSmall),
+                    const SizedBox(height: 6),
+                    if (item.locationLabel.isNotEmpty)
+                      Text(
+                        [item.street, item.locationLabel].whereType<String>().join(', '),
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    if (item.nearestUni != null) ...[
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(Icons.school_outlined, size: 16, color: context.colors.textTertiary),
+                          const SizedBox(width: 4),
+                          Expanded(child: Text('Near ${item.nearestUni}', style: theme.textTheme.bodySmall)),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    _priceBox(item, theme),
+                    const SizedBox(height: 20),
+                    _facts(item),
+                    if (item.description != null) ...[
+                      _heading(theme, 'About this place'),
+                      Text(item.description!, style: theme.textTheme.bodyLarge),
+                    ],
+                    if (item.amenities.isNotEmpty) ...[
+                      _heading(theme, 'Amenities'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: item.amenities.map((a) => Chip(label: Text(Formatters.label(a)))).toList(),
+                      ),
+                    ],
+                    if (item.hasBillsIncluded || item.billsDetail != null) ...[
+                      _heading(theme, 'Bills'),
+                      if (item.hasBillsIncluded)
+                        Text(
+                          'Included: ${item.billsIncluded.map(Formatters.label).join(', ')}',
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                      if (item.billsDetail != null) Text(item.billsDetail!, style: theme.textTheme.bodyMedium),
+                    ],
+                    if (item.hostName != null && item.hostName!.isNotEmpty) ...[
+                      _heading(theme, 'Listed by'),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          backgroundColor: context.colors.primaryLight,
+                          child: Text(
+                            Formatters.initials(item.hostName),
+                            style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        title: Text(item.hostName!),
+                        subtitle: item.posterType == null ? null : Text(Formatters.label(item.posterType)),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -233,8 +242,10 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(999)),
-            child: Text('${_photo + 1} / ${item.imageUrls.length}',
-                style: const TextStyle(color: Colors.white, fontSize: 12)),
+            child: Text(
+              '${_photo + 1} / ${item.imageUrls.length}',
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
           ),
         ),
       ],
@@ -244,15 +255,17 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
   Widget _priceBox(Accommodation item, ThemeData theme) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: context.colors.primaryLight, borderRadius: BorderRadius.circular(16)),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(Formatters.perWeek(item.rentPerWeek),
-                    style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.primary)),
+                Text(
+                  Formatters.perWeek(item.rentPerWeek),
+                  style: theme.textTheme.headlineSmall?.copyWith(color: context.colors.primary),
+                ),
                 if (item.rentPerMonth != null)
                   Text('about ${Formatters.gbp(item.rentPerMonth)} per month', style: theme.textTheme.bodySmall),
               ],
@@ -276,7 +289,8 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
       if (item.propertyType != null) (Icons.home_outlined, 'Type', Formatters.label(item.propertyType)),
       if (item.bedrooms != null) (Icons.bed_outlined, 'Bedrooms', '${item.bedrooms}'),
       if (item.bathrooms != null) (Icons.bathtub_outlined, 'Bathrooms', '${item.bathrooms}'),
-      if (item.availableFrom != null) (Icons.event_available_outlined, 'Available', Formatters.date(item.availableFrom)),
+      if (item.availableFrom != null)
+        (Icons.event_available_outlined, 'Available', Formatters.date(item.availableFrom)),
       if (item.minLease != null) (Icons.timelapse_outlined, 'Min. lease', Formatters.label(item.minLease)),
       if (item.furnished != null) (Icons.chair_outlined, 'Furnished', Formatters.label(item.furnished)),
     ];
@@ -289,16 +303,18 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
             width: 150,
             child: Row(
               children: [
-                Icon(icon, size: 22, color: AppColors.primary),
+                Icon(icon, size: 22, color: context.colors.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(label, style: Theme.of(context).textTheme.bodySmall),
-                      Text(value,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 14),
-                          overflow: TextOverflow.ellipsis),
+                      Text(
+                        value,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 14),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -310,7 +326,7 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
   }
 
   Widget _heading(ThemeData theme, String text) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 10),
-        child: Text(text, style: theme.textTheme.titleLarge),
-      );
+    padding: const EdgeInsets.only(top: 24, bottom: 10),
+    child: Text(text, style: theme.textTheme.titleLarge),
+  );
 }

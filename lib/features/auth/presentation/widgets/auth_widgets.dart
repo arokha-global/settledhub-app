@@ -68,9 +68,9 @@ class FormBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, icon) = switch (kind) {
-      BannerKind.error => (const Color(0xFFFEF2F2), AppColors.error, Icons.error_outline),
-      BannerKind.warning => (AppColors.warningLight, AppColors.warning, Icons.mark_email_unread_outlined),
-      BannerKind.success => (AppColors.successLight, AppColors.success, Icons.check_circle_outline),
+      BannerKind.error => (context.colors.errorLight, context.colors.error, Icons.error_outline),
+      BannerKind.warning => (context.colors.warningLight, context.colors.warning, Icons.mark_email_unread_outlined),
+      BannerKind.success => (context.colors.successLight, context.colors.success, Icons.check_circle_outline),
     };
     return Container(
       padding: const EdgeInsets.all(12),
@@ -85,7 +85,10 @@ class FormBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(message, style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
+                Text(
+                  message,
+                  style: TextStyle(color: fg, fontWeight: FontWeight.w600),
+                ),
                 ?action,
               ],
             ),
@@ -138,7 +141,10 @@ class GoogleSignInSection extends StatelessWidget {
       children: [
         OutlinedButton.icon(
           onPressed: loading ? null : () => context.read<AuthBloc>().add(const AuthGoogleSignInRequested()),
-          icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF4285F4))),
+          icon: const Text(
+            'G',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF4285F4)),
+          ),
           label: const Text('Continue with Google'),
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         ),
@@ -147,7 +153,10 @@ class GoogleSignInSection extends StatelessWidget {
           child: Row(
             children: [
               const Expanded(child: Divider()),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(dividerText, style: muted)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(dividerText, style: muted),
+              ),
               const Expanded(child: Divider()),
             ],
           ),

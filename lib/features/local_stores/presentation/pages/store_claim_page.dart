@@ -89,7 +89,7 @@ class _StoreClaimPageState extends State<StoreClaimPage> {
           Text(
             store.name.toUpperCase(),
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+            style: theme.textTheme.headlineSmall?.copyWith(color: context.colors.primary, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           Center(child: Chip(label: Text('${promo.discount} off · ${promo.title}'))),
@@ -101,7 +101,7 @@ class _StoreClaimPageState extends State<StoreClaimPage> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.colors.border),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: QrImageView(

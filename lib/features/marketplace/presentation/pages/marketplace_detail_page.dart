@@ -79,75 +79,80 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: 320,
-            actions: [
-              IconButton(
-                tooltip: 'Open on website',
-                icon: const Icon(Icons.open_in_new),
-                onPressed: () => _open(Uri.parse('${AppConfig.websiteUrl}/marketplace/${item.id}')),
-              ),
-              SaveButton(
-                type: SavedType.marketplace,
-                id: item.id,
-                returnTo: RouteNames.marketplaceDetailPath(item.id),
-              ),
-            ],
-            flexibleSpace: FlexibleSpaceBar(background: _gallery(item)),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.priceLabel, style: theme.textTheme.headlineMedium?.copyWith(color: AppColors.primary)),
-                  const SizedBox(height: 4),
-                  Text(item.title, style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (item.conditionLabel != null) Chip(label: Text(item.conditionLabel!)),
-                      if (item.category != null) Chip(label: Text(item.categoryLabel)),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  if (item.locationLabel.isNotEmpty)
-                    _line(Icons.place_outlined, item.locationLabel),
-                  if (item.createdAt != null) _line(Icons.schedule, 'Listed ${Formatters.relative(item.createdAt)}'),
-                  if (_error != null && !_loading)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text('Could not refresh: $_error', style: TextStyle(color: theme.colorScheme.error)),
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              expandedHeight: 320,
+              actions: [
+                IconButton(
+                  tooltip: 'Open on website',
+                  icon: const Icon(Icons.open_in_new),
+                  onPressed: () => _open(Uri.parse('${AppConfig.websiteUrl}/marketplace/${item.id}')),
+                ),
+                SaveButton(
+                  type: SavedType.marketplace,
+                  id: item.id,
+                  returnTo: RouteNames.marketplaceDetailPath(item.id),
+                ),
+              ],
+              flexibleSpace: FlexibleSpaceBar(background: _gallery(item)),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.priceLabel,
+                      style: theme.textTheme.headlineMedium?.copyWith(color: context.colors.primary),
                     ),
-                  if (item.description != null) ...[
-                    const SizedBox(height: 20),
-                    Text('Description', style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(item.title, style: theme.textTheme.headlineSmall),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (item.conditionLabel != null) Chip(label: Text(item.conditionLabel!)),
+                        if (item.category != null) Chip(label: Text(item.categoryLabel)),
+                      ],
+                    ),
                     const SizedBox(height: 8),
-                    SelectableText(item.description!, style: theme.textTheme.bodyLarge),
+                    if (item.locationLabel.isNotEmpty) _line(Icons.place_outlined, item.locationLabel),
+                    if (item.createdAt != null) _line(Icons.schedule, 'Listed ${Formatters.relative(item.createdAt)}'),
+                    if (_error != null && !_loading)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text('Could not refresh: $_error', style: TextStyle(color: theme.colorScheme.error)),
+                      ),
+                    if (item.description != null) ...[
+                      const SizedBox(height: 20),
+                      Text('Description', style: theme.textTheme.titleLarge),
+                      const SizedBox(height: 8),
+                      SelectableText(item.description!, style: theme.textTheme.bodyLarge),
+                    ],
+                    const SizedBox(height: 24),
+                    Text('Seller', style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    if (!contactReady)
+                      const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else
+                      _sellerCard(item, theme),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Meet in a public place and check the item before paying. SettledHub does not handle payments.',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
-                  const SizedBox(height: 24),
-                  Text('Seller', style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 8),
-                  if (!contactReady)
-                    const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()))
-                  else
-                    _sellerCard(item, theme),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Meet in a public place and check the item before paying. SettledHub does not handle payments.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -164,9 +169,11 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: AppColors.primaryLight,
-                  child: Text(Formatters.initials(item.posterName ?? 'Seller'),
-                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                  backgroundColor: context.colors.primaryLight,
+                  child: Text(
+                    Formatters.initials(item.posterName ?? 'Seller'),
+                    style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Text(item.posterName ?? 'Seller', style: theme.textTheme.titleMedium)),
@@ -223,7 +230,10 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(999)),
-            child: Text('${_photo + 1} / ${item.photos.length}', style: const TextStyle(color: Colors.white, fontSize: 12)),
+            child: Text(
+              '${_photo + 1} / ${item.photos.length}',
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
           ),
         ),
       ],
@@ -231,11 +241,13 @@ class _MarketplaceDetailPageState extends State<MarketplaceDetailPage> {
   }
 
   Widget _line(IconData icon, String text) => Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Row(children: [
-          Icon(icon, size: 16, color: AppColors.textTertiary),
-          const SizedBox(width: 6),
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
-        ]),
-      );
+    padding: const EdgeInsets.only(top: 4),
+    child: Row(
+      children: [
+        Icon(icon, size: 16, color: context.colors.textTertiary),
+        const SizedBox(width: 6),
+        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+      ],
+    ),
+  );
 }

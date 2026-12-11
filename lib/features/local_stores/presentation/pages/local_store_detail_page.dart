@@ -98,9 +98,9 @@ class _LocalStoreDetailPageState extends State<LocalStoreDetailPage> {
               ],
               flexibleSpace: FlexibleSpaceBar(
                 background: store.coverImage == null
-                    ? const ColoredBox(
-                        color: AppColors.primaryLight,
-                        child: Center(child: Icon(Icons.storefront_outlined, size: 72, color: AppColors.primary)),
+                    ? ColoredBox(
+                        color: context.colors.primaryLight,
+                        child: Center(child: Icon(Icons.storefront_outlined, size: 72, color: context.colors.primary)),
                       )
                     : Semantics(
                         image: true,
@@ -191,7 +191,7 @@ class _LocalStoreDetailPageState extends State<LocalStoreDetailPage> {
   Widget _promo(StorePromotion p, ThemeData theme) {
     final expired = p.isExpired();
     return Card(
-      color: const Color(0xFFFFF7ED),
+      color: context.colors.sand,
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -219,8 +219,8 @@ class _LocalStoreDetailPageState extends State<LocalStoreDetailPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: AppColors.border),
+                      color: context.colors.surface,
+                      border: Border.all(color: context.colors.border),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: SelectableText(

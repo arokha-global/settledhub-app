@@ -1,111 +1,164 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_colors.dart';
 import '../constants/app_design_tokens.dart';
 
 typedef _T = AppDesignTokens;
 
-/// Mirrors settledhub.com (globals.css): white surfaces, navy text,
-/// Harbour Blue (#0B3D91) primary buttons and links.
-///
-/// The website uses Nunito; add assets/fonts/Nunito.ttf and set [fontFamily]
-/// to 'Nunito' to match it exactly. Until then the platform font is used.
+/// Mirrors the website's qa design: Harbour Blue actions, calm light surfaces,
+/// Nunito, and a dark palette for the Light / Dark / System switch.
 class AppTheme {
   AppTheme._();
 
-  static const String? fontFamily = null;
+  static const String fontFamily = 'Nunito';
 
-  static ThemeData get light {
+  static ThemeData get light => _build(AppColors.light, Brightness.light);
+  static ThemeData get dark => _build(AppColors.dark, Brightness.dark);
+
+  static ThemeData _build(AppColors c, Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
       seedColor: _T.colorPrimary,
-      primary: _T.colorPrimary,
-      onPrimary: Colors.white,
-      secondary: _T.colorPrimaryHover,
-      surface: _T.colorSurface,
-      onSurface: _T.colorTextPrimary,
-      error: _T.colorError,
+      brightness: brightness,
+      primary: c.primary,
+      onPrimary: c.onPrimary,
+      primaryContainer: c.primaryLight,
+      onPrimaryContainer: c.primary,
+      secondary: brightness == Brightness.light ? _T.colorPrimaryHover : c.primary,
+      surface: c.surface,
+      onSurface: c.textPrimary,
+      onSurfaceVariant: c.textTertiary,
+      surfaceContainerHighest: c.surfaceMuted,
+      outline: c.border,
+      outlineVariant: c.border,
+      error: c.error,
     );
     final inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(_T.radiusInput),
-      borderSide: const BorderSide(color: _T.colorBorder),
+      borderSide: BorderSide(color: c.border),
     );
+    final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(_T.radiusInput));
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: scheme,
       fontFamily: fontFamily,
-      scaffoldBackgroundColor: _T.colorBackground,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: _T.colorBackground,
-        foregroundColor: _T.colorTextPrimary,
+      extensions: [c],
+      scaffoldBackgroundColor: c.background,
+      canvasColor: c.background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.surface,
+        foregroundColor: c.textPrimary,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
+        shadowColor: c.border,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: _T.colorTextPrimary,
+          fontFamily: fontFamily,
+          color: c.textPrimary,
           fontSize: 18,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
         ),
       ),
-      textTheme: const TextTheme(
-        headlineMedium: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: _T.colorTextPrimary),
-        headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _T.colorTextPrimary),
-        titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _T.colorTextPrimary),
-        titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _T.colorTextPrimary),
-        bodyLarge: TextStyle(fontSize: 16, color: _T.colorTextPrimary, height: 1.45),
-        bodyMedium: TextStyle(fontSize: 14, color: _T.colorTextSecondary, height: 1.45),
-        bodySmall: TextStyle(fontSize: 12, color: _T.colorTextTertiary),
-        labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      textTheme: TextTheme(
+        headlineMedium: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: c.textPrimary, height: 1.2),
+        headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: c.textPrimary, height: 1.25),
+        titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: c.textPrimary),
+        titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.textPrimary),
+        titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.textPrimary),
+        bodyLarge: TextStyle(fontSize: 16, color: c.textPrimary, height: 1.5),
+        bodyMedium: TextStyle(fontSize: 14, color: c.textSecondary, height: 1.5),
+        bodySmall: TextStyle(fontSize: 12, color: c.textTertiary, height: 1.4),
+        labelLarge: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c.textSecondary),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: _T.colorSurface,
+        fillColor: c.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        hintStyle: TextStyle(color: c.textTertiary),
         border: inputBorder,
         enabledBorder: inputBorder,
-        focusedBorder: inputBorder.copyWith(
-          borderSide: const BorderSide(color: _T.colorPrimary, width: 1.6),
-        ),
-        errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: _T.colorError)),
+        focusedBorder: inputBorder.copyWith(borderSide: BorderSide(color: c.primary, width: 1.6)),
+        errorBorder: inputBorder.copyWith(borderSide: BorderSide(color: c.error)),
+        focusedErrorBorder: inputBorder.copyWith(borderSide: BorderSide(color: c.error, width: 1.6)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: _T.colorPrimary,
-          foregroundColor: Colors.white,
+          backgroundColor: c.primary,
+          foregroundColor: c.onPrimary,
           minimumSize: const Size.fromHeight(50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_T.radiusInput)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          shape: buttonShape,
+          textStyle: TextStyle(fontFamily: fontFamily, fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: _T.colorPrimary,
+          foregroundColor: c.primary,
+          backgroundColor: c.surface,
           minimumSize: const Size.fromHeight(50),
-          side: const BorderSide(color: _T.colorBorder),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_T.radiusInput)),
+          side: BorderSide(color: c.border),
+          shape: buttonShape,
+          textStyle: TextStyle(fontFamily: fontFamily, fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: c.primary,
+          shape: buttonShape,
+          textStyle: TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w700),
         ),
       ),
       cardTheme: CardThemeData(
-        color: _T.colorSurface,
-        elevation: 0,
+        color: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: brightness == Brightness.light ? 2 : 0,
+        shadowColor: const Color(0x33061F4A),
         margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_T.radiusCard),
-          side: const BorderSide(color: _T.colorBorder),
+          side: BorderSide(color: c.border),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: _T.colorPrimaryLight,
-        labelStyle: const TextStyle(color: _T.colorPrimary, fontWeight: FontWeight.w600, fontSize: 12),
+        backgroundColor: c.primaryLight,
+        selectedColor: c.primary,
+        labelStyle: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 12),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_T.radiusPill)),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: _T.colorSurface,
-        indicatorColor: _T.colorPrimaryLight,
-        labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: c.primaryLight,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.primary : c.textTertiary),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 12,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
+            color: s.contains(WidgetState.selected) ? c.primary : c.textTertiary,
+          ),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: _T.colorBorder, space: 1),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(_T.radiusCard))),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_T.radiusCard)),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_T.radiusInput)),
+      ),
+      dividerTheme: DividerThemeData(color: c.border, space: 1),
     );
   }
 }

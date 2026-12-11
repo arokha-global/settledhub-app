@@ -96,9 +96,9 @@ class _EventDetailPageState extends State<EventDetailPage> {
               ],
               flexibleSpace: FlexibleSpaceBar(
                 background: event.bannerImage == null
-                    ? const ColoredBox(
-                        color: AppColors.primaryLight,
-                        child: Center(child: Icon(Icons.event_outlined, size: 72, color: AppColors.primary)),
+                    ? ColoredBox(
+                        color: context.colors.primaryLight,
+                        child: Center(child: Icon(Icons.event_outlined, size: 72, color: context.colors.primary)),
                       )
                     : Semantics(
                         image: true,
@@ -175,13 +175,13 @@ class _EventDetailPageState extends State<EventDetailPage> {
                     Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: AppColors.primaryLight,
+                          backgroundColor: context.colors.primaryLight,
                           foregroundImage: event.hostAvatar == null
                               ? null
                               : CachedNetworkImageProvider(event.hostAvatar!),
                           child: Text(
                             Formatters.initials(event.organiserLabel),
-                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -200,9 +200,9 @@ class _EventDetailPageState extends State<EventDetailPage> {
                       for (final r in _related)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
-                            backgroundColor: AppColors.primaryLight,
-                            child: Icon(Icons.event_outlined, color: AppColors.primary),
+                          leading: CircleAvatar(
+                            backgroundColor: context.colors.primaryLight,
+                            child: Icon(Icons.event_outlined, color: context.colors.primary),
                           ),
                           title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text([Formatters.date(r.date), ?r.city].join(' · ')),

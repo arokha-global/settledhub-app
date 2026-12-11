@@ -114,9 +114,9 @@ class _MarketplaceViewState extends State<_MarketplaceView> {
                       child: ChoiceChip(
                         label: Text(e.value),
                         selected: state.filters.category == e.key,
-                        selectedColor: AppColors.primary,
+                        selectedColor: context.colors.primary,
                         labelStyle: TextStyle(
-                          color: state.filters.category == e.key ? Colors.white : AppColors.primary,
+                          color: state.filters.category == e.key ? Colors.white : context.colors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) => cubit.setCategory(e.key),

@@ -71,10 +71,10 @@ class AirportPickupPage extends StatelessWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
-                backgroundColor: AppColors.primaryLight,
+                backgroundColor: context.colors.primaryLight,
                 child: Text(
                   '${i + 1}',
-                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w800),
                 ),
               ),
               title: Text(title),

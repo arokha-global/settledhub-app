@@ -41,7 +41,7 @@ class DetailLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(child: Icon(icon, size: 20, color: AppColors.primary)),
+          ExcludeSemantics(child: Icon(icon, size: 20, color: context.colors.primary)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(text, style: bold ? style?.copyWith(fontWeight: FontWeight.w700) : style),
@@ -65,24 +65,27 @@ class InfoNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        color: context.colors.warningLight,
+        border: Border.all(color: context.colors.warningBorder),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ExcludeSemantics(child: Icon(Icons.info_outline, color: Color(0xFFD97706))),
+          ExcludeSemantics(child: Icon(Icons.info_outline, color: context.colors.warning)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleSmall?.copyWith(color: const Color(0xFF78350F))),
+                Text(title, style: theme.textTheme.titleSmall?.copyWith(color: context.colors.textPrimary)),
                 for (final p in points)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text('• $p', style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFF92400E))),
+                    child: Text(
+                      '• $p',
+                      style: theme.textTheme.bodySmall?.copyWith(color: context.colors.textSecondary),
+                    ),
                   ),
               ],
             ),
@@ -143,7 +146,7 @@ class _ErrorBody extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off_outlined, size: 44, color: AppColors.textTertiary),
+          Icon(Icons.cloud_off_outlined, size: 44, color: context.colors.textTertiary),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: 16),

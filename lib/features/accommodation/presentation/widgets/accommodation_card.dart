@@ -43,7 +43,7 @@ class AccommodationCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.place_outlined, size: 16, color: AppColors.textTertiary),
+                        Icon(Icons.place_outlined, size: 16, color: context.colors.textTertiary),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -65,7 +65,7 @@ class AccommodationCard extends StatelessWidget {
                       Text(
                         Formatters.perWeek(item.rentPerWeek),
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: AppColors.primary,
+                          color: context.colors.primary,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -95,15 +95,15 @@ class ListingImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const placeholder = ColoredBox(
-      color: AppColors.primaryLight,
-      child: Center(child: Icon(Icons.home_work_outlined, size: 40, color: AppColors.primary)),
+    final placeholder = ColoredBox(
+      color: context.colors.primaryLight,
+      child: Center(child: Icon(Icons.home_work_outlined, size: 40, color: context.colors.primary)),
     );
     if (url == null) return placeholder;
     return CachedNetworkImage(
       imageUrl: url!,
       fit: BoxFit.cover,
-      placeholder: (_, _) => const ColoredBox(color: AppColors.surfaceMuted),
+      placeholder: (_, _) => ColoredBox(color: context.colors.surfaceMuted),
       errorWidget: (_, _, _) => placeholder,
     );
   }
@@ -116,10 +116,10 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(999)),
+    decoration: BoxDecoration(color: context.colors.primaryLight, borderRadius: BorderRadius.circular(999)),
     child: Text(
       text,
-      style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w700),
+      style: TextStyle(color: context.colors.primary, fontSize: 11, fontWeight: FontWeight.w700),
     ),
   );
 }
@@ -139,7 +139,7 @@ class _Fact extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: AppColors.textSecondary),
+          Icon(icon, size: 18, color: context.colors.textSecondary),
           const SizedBox(width: 4),
           Text(text, style: Theme.of(context).textTheme.bodyMedium),
         ],

@@ -11,6 +11,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../explore/presentation/pages/explore_page.dart';
 import '../../data/models/dashboard_models.dart';
 import '../cubit/dashboard_cubit.dart';
+import '../widgets/listing_status_badge.dart';
 import '../widgets/notification_bell.dart';
 
 /// Dashboard overview (website: /dashboard): greeting, stats, my listings, latest notifications.
@@ -112,9 +113,9 @@ class _DashboardPageState extends State<DashboardPage> {
                 if (state.notifications.isEmpty)
                   const _EmptyCard(text: 'No notifications yet.')
                 else
-                  ...state.notifications.take(3).map(
-                        (n) => NotificationTile(notification: n, onTap: () => cubit.markRead(n)),
-                      ),
+                  ...state.notifications
+                      .take(3)
+                      .map((n) => NotificationTile(notification: n, onTap: () => cubit.markRead(n))),
               ],
             ),
           );
@@ -140,17 +141,17 @@ class _Stat extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: AppColors.primary, size: 20),
-              const SizedBox(height: 8),
-              Text(value, style: theme.textTheme.headlineSmall),
-              Text(label, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ],
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: context.colors.primary, size: 20),
+                const SizedBox(height: 8),
+                Text(value, style: theme.textTheme.headlineSmall),
+                Text(label, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -163,25 +164,25 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.primaryLight,
-                    child: Icon(icon, color: AppColors.primary),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(label, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-                ],
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: context.colors.primaryLight,
+                child: Icon(icon, color: context.colors.primary),
               ),
-            ),
+              const SizedBox(height: 6),
+              Text(label, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+            ],
           ),
-        );
+        ),
+      ),
+    );
     return Row(
       children: [
         action(Icons.home_work_outlined, 'Find a place', () => context.go(RouteNames.accommodation)),
@@ -201,14 +202,14 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
-          children: [
-            Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
-            if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: [
+        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+        if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
+      ],
+    ),
+  );
 }
 
 class _EmptyCard extends StatelessWidget {
@@ -217,11 +218,11 @@ class _EmptyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Center(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Center(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+    ),
+  );
 }
 
 class _ListingTile extends StatelessWidget {
@@ -230,11 +231,11 @@ class _ListingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, bg, label) = listing.isLive
-        ? (AppColors.success, AppColors.successLight, 'Live')
+    final label = listing.isLive
+        ? 'Live'
         : listing.isPending
-            ? (AppColors.warning, AppColors.warningLight, 'In review')
-            : (AppColors.textSecondary, AppColors.surfaceMuted, Formatters.label(listing.status));
+        ? 'In review'
+        : Formatters.label(listing.status);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
@@ -246,27 +247,24 @@ class _ListingTile extends StatelessWidget {
               width: 52,
               height: 52,
               child: listing.thumbnail == null
-                  ? const ColoredBox(
-                      color: AppColors.primaryLight,
-                      child: Icon(Icons.image_outlined, color: AppColors.primary),
+                  ? ColoredBox(
+                      color: context.colors.primaryLight,
+                      child: Icon(Icons.image_outlined, color: context.colors.primary),
                     )
                   : CachedNetworkImage(imageUrl: listing.thumbnail!, fit: BoxFit.cover),
             ),
           ),
           title: Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text(
-            [Formatters.label(listing.listingType), listing.priceDisplay, '${listing.viewCount} views']
-                .whereType<String>()
-                .where((s) => s.isNotEmpty)
-                .join(' · '),
+            [
+              Formatters.label(listing.listingType),
+              listing.priceDisplay,
+              '${listing.viewCount} views',
+            ].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          trailing: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-            child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
-          ),
+          trailing: ListingStatusBadge(group: listing.statusGroup, label: label),
         ),
       ),
     );

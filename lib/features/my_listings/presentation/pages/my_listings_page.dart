@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../dashboard/presentation/widgets/listing_status_badge.dart';
 import '../../../../shared/widgets/detail_widgets.dart';
 import '../../../dashboard/data/models/dashboard_models.dart';
 import '../../../post_listing/presentation/widgets/post_listing_sheet.dart';
@@ -31,11 +32,7 @@ class _MyListingsView extends StatelessWidget {
       appBar: AppBar(
         title: const Text('My listings'),
         actions: [
-          IconButton(
-            tooltip: 'Post new listing',
-            icon: const Icon(Icons.add),
-            onPressed: () => _post(context),
-          ),
+          IconButton(tooltip: 'Post new listing', icon: const Icon(Icons.add), onPressed: () => _post(context)),
         ],
       ),
       body: BlocBuilder<MyListingsCubit, MyListingsState>(
@@ -119,10 +116,7 @@ class _MyListingsView extends StatelessWidget {
                     ? 'No ${s.status!.label.toLowerCase()} listings.'
                     : "You haven't posted any listings yet. Get started!",
                 action: s.all.isEmpty
-                    ? FilledButton(
-                        onPressed: () => _post(context),
-                        child: const Text('Post new listing'),
-                      )
+                    ? FilledButton(onPressed: () => _post(context), child: const Text('Post new listing'))
                     : null,
               ),
             ];
@@ -247,12 +241,6 @@ class _ListingRow extends StatelessWidget {
     final l = listing;
     final theme = Theme.of(context);
     final group = l.statusGroup;
-    final (fg, bg) = switch (group) {
-      ListingStatusGroup.active => (AppColors.success, AppColors.successLight),
-      ListingStatusGroup.pending => (AppColors.warning, AppColors.warningLight),
-      ListingStatusGroup.rejected => (theme.colorScheme.error, theme.colorScheme.errorContainer),
-      _ => (AppColors.textSecondary, AppColors.surfaceMuted),
-    };
     final canView = l.publicPath != null || l.websiteViewUri != null;
     final canEdit = editPathFor(l) != null || l.websiteEditUri != null;
     return Card(
@@ -270,14 +258,14 @@ class _ListingRow extends StatelessWidget {
                   width: 56,
                   height: 56,
                   child: l.thumbnail == null
-                      ? const ColoredBox(
-                          color: AppColors.primaryLight,
-                          child: Icon(Icons.image_outlined, color: AppColors.primary),
+                      ? ColoredBox(
+                          color: context.colors.primaryLight,
+                          child: Icon(Icons.image_outlined, color: context.colors.primary),
                         )
                       : CachedNetworkImage(
                           imageUrl: l.thumbnail!,
                           fit: BoxFit.cover,
-                          errorWidget: (_, _, _) => const ColoredBox(color: AppColors.primaryLight),
+                          errorWidget: (_, _, _) => ColoredBox(color: context.colors.primaryLight),
                         ),
                 ),
               ),
@@ -299,14 +287,7 @@ class _ListingRow extends StatelessWidget {
                     ),
                     Text('${l.viewCount} views · ${l.saveCount} saves', style: theme.textTheme.bodySmall),
                     const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-                      child: Text(
-                        group?.label ?? Formatters.label(l.status),
-                        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
-                      ),
-                    ),
+                    ListingStatusBadge(group: group, label: group?.label ?? Formatters.label(l.status)),
                   ],
                 ),
               ),

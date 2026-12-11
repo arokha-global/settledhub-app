@@ -157,14 +157,14 @@ class _JobDetailPageState extends State<JobDetailPage> {
   }
 
   Widget _fact(IconData icon, String label, String value) => ListTile(
-        dense: true,
-        leading: Icon(icon, color: AppColors.primary),
-        title: Text(label, style: Theme.of(context).textTheme.bodySmall),
-        subtitle: Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15)),
-      );
+    dense: true,
+    leading: Icon(icon, color: context.colors.primary),
+    title: Text(label, style: Theme.of(context).textTheme.bodySmall),
+    subtitle: Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15)),
+  );
 
   Widget _heading(ThemeData theme, String text) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 8),
-        child: Text(text, style: theme.textTheme.titleLarge),
-      );
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Text(text, style: theme.textTheme.titleLarge),
+  );
 }

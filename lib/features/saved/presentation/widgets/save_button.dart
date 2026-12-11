@@ -68,7 +68,7 @@ class _SaveButtonState extends State<SaveButton> {
     return IconButton(
       tooltip: _saved ? 'Remove from saved' : 'Save',
       onPressed: _busy ? null : _toggle,
-      icon: Icon(_saved ? Icons.favorite : Icons.favorite_border, color: _saved ? AppColors.error : null),
+      icon: Icon(_saved ? Icons.favorite : Icons.favorite_border, color: _saved ? context.colors.error : null),
     );
   }
 }

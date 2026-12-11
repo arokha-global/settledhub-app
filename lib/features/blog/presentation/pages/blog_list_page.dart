@@ -84,14 +84,14 @@ class BlogPostCard extends StatelessWidget {
             AspectRatio(
               aspectRatio: 16 / 9,
               child: img == null
-                  ? const ColoredBox(
-                      color: AppColors.primaryLight,
-                      child: Icon(Icons.article_outlined, size: 40, color: AppColors.primary),
+                  ? ColoredBox(
+                      color: context.colors.primaryLight,
+                      child: Icon(Icons.article_outlined, size: 40, color: context.colors.primary),
                     )
                   : CachedNetworkImage(
                       imageUrl: img,
                       fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => const ColoredBox(color: AppColors.primaryLight),
+                      errorWidget: (_, _, _) => ColoredBox(color: context.colors.primaryLight),
                     ),
             ),
             Padding(
@@ -100,7 +100,10 @@ class BlogPostCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (post.categoryLabel != 'Uncategorized')
-                    Text(post.categoryLabel, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.primary)),
+                    Text(
+                      post.categoryLabel,
+                      style: theme.textTheme.labelMedium?.copyWith(color: context.colors.primary),
+                    ),
                   const SizedBox(height: 4),
                   Text(post.heading, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
                   if (post.summary.isNotEmpty) ...[

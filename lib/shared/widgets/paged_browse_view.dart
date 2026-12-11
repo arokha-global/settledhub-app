@@ -142,9 +142,9 @@ class PagedBrowseViewState<T, F> extends State<PagedBrowseView<T, F>> {
                         child: ChoiceChip(
                           label: Text(c.label),
                           selected: selected == c.value,
-                          selectedColor: AppColors.primary,
+                          selectedColor: context.colors.primary,
                           labelStyle: TextStyle(
-                            color: selected == c.value ? Colors.white : AppColors.primary,
+                            color: selected == c.value ? Colors.white : context.colors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) => widget.onChip?.call(c.value),

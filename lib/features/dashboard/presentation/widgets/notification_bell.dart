@@ -35,13 +35,13 @@ class NotificationTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   static IconData iconFor(String type) => switch (type) {
-        'listing' => Icons.list_alt,
-        'enquiry' => Icons.mail_outline,
-        'message' => Icons.chat_bubble_outline,
-        'booking' => Icons.event_available_outlined,
-        'account' => Icons.person_outline,
-        _ => Icons.notifications_none,
-      };
+    'listing' => Icons.list_alt,
+    'enquiry' => Icons.mail_outline,
+    'message' => Icons.chat_bubble_outline,
+    'booking' => Icons.event_available_outlined,
+    'account' => Icons.person_outline,
+    _ => Icons.notifications_none,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -50,17 +50,17 @@ class NotificationTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: n.isRead ? Colors.white : AppColors.primaryLight,
+        color: n.isRead ? context.colors.surface : context.colors.primaryLight,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: context.colors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           onTap: onTap,
           leading: CircleAvatar(
-            backgroundColor: n.isRead ? AppColors.surfaceMuted : Colors.white,
-            child: Icon(iconFor(n.type), color: AppColors.primary, size: 20),
+            backgroundColor: n.isRead ? context.colors.surfaceMuted : context.colors.surface,
+            child: Icon(iconFor(n.type), color: context.colors.primary, size: 20),
           ),
           title: Text(
             n.title,

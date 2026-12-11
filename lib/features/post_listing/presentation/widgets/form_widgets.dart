@@ -237,7 +237,7 @@ class PhotoPickerGrid extends StatelessWidget {
               Stack(
                 fit: StackFit.expand,
                 children: [
-                  ClipRRect(borderRadius: BorderRadius.circular(10), child: _thumb(p)),
+                  ClipRRect(borderRadius: BorderRadius.circular(10), child: _thumb(context, p)),
                   Positioned(
                     top: 2,
                     right: 2,
@@ -269,11 +269,11 @@ class PhotoPickerGrid extends StatelessWidget {
                   onTap: enabled ? () => _pick(context) : null,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
+                      color: context.colors.primaryLight,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: error == null ? AppColors.primary : theme.colorScheme.error),
+                      border: Border.all(color: error == null ? context.colors.primary : theme.colorScheme.error),
                     ),
-                    child: const Center(child: Icon(Icons.add_a_photo_outlined, color: AppColors.primary)),
+                    child: Center(child: Icon(Icons.add_a_photo_outlined, color: context.colors.primary)),
                   ),
                 ),
               ),
@@ -293,16 +293,16 @@ class PhotoPickerGrid extends StatelessWidget {
     );
   }
 
-  Widget _thumb(DraftPhoto p) {
+  Widget _thumb(BuildContext context, DraftPhoto p) {
     if (p.url != null) {
       return CachedNetworkImage(
         imageUrl: p.url!,
         fit: BoxFit.cover,
-        errorWidget: (_, _, _) => const ColoredBox(color: AppColors.primaryLight),
+        errorWidget: (_, _, _) => ColoredBox(color: context.colors.primaryLight),
       );
     }
     if (p.bytes != null) return Image.memory(Uint8List.fromList(p.bytes!), fit: BoxFit.cover);
     if (p.path != null && !kIsWeb) return Image.file(File(p.path!), fit: BoxFit.cover);
-    return const ColoredBox(color: AppColors.primaryLight);
+    return ColoredBox(color: context.colors.primaryLight);
   }
 }

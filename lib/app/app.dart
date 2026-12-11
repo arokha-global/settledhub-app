@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/theme/theme_cubit.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -11,10 +12,11 @@ import 'routes/app_router.dart';
 import 'routes/route_names.dart';
 
 class App extends StatefulWidget {
-  const App({super.key, this.authBloc});
+  const App({super.key, this.authBloc, this.themeCubit});
 
   /// Injected in tests; created here otherwise.
   final AuthBloc? authBloc;
+  final ThemeCubit? themeCubit;
 
   @override
   State<App> createState() => _AppState();
@@ -22,6 +24,7 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> {
   late final AuthBloc _auth = widget.authBloc ?? AuthBloc();
+  late final ThemeCubit _theme = widget.themeCubit ?? (ThemeCubit()..load());
   late final GoRouter _router = createRouter(_auth);
 
   @override
@@ -35,6 +38,7 @@ class _AppState extends State<App> {
   void dispose() {
     _router.dispose();
     if (widget.authBloc == null) _auth.close();
+    if (widget.themeCubit == null) _theme.close();
     super.dispose();
   }
 
@@ -52,24 +56,26 @@ class _AppState extends State<App> {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _auth),
+        BlocProvider.value(value: _theme),
         BlocProvider(create: (_) => DashboardCubit()),
       ],
-      child: MaterialApp.router(
-        title: 'SettledHub',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        themeMode: ThemeMode.light,
-        routerConfig: _router,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => BlocListener<AuthBloc, AuthState>(
-          listener: _onAuthChanged,
-          child: child ?? const SizedBox.shrink(),
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, mode) => MaterialApp.router(
+          title: 'SettledHub',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: mode,
+          routerConfig: _router,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) =>
+              BlocListener<AuthBloc, AuthState>(listener: _onAuthChanged, child: child ?? const SizedBox.shrink()),
         ),
       ),
     );

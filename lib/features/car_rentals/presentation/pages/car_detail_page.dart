@@ -209,11 +209,11 @@ class _CarDetailPageState extends State<CarDetailPage> {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: AppColors.primaryLight,
+                  backgroundColor: context.colors.primaryLight,
                   foregroundImage: car.sellerAvatar == null ? null : CachedNetworkImageProvider(car.sellerAvatar!),
                   child: Text(
                     Formatters.initials(car.sellerLabel),
-                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -258,9 +258,9 @@ class _CarDetailPageState extends State<CarDetailPage> {
   Widget _gallery(CarListing car) {
     if (car.photos.length <= 1) {
       return car.coverPhoto == null
-          ? const ColoredBox(
-              color: AppColors.surfaceMuted,
-              child: Center(child: Icon(Icons.directions_car_outlined, size: 72, color: AppColors.textTertiary)),
+          ? ColoredBox(
+              color: context.colors.surfaceMuted,
+              child: Center(child: Icon(Icons.directions_car_outlined, size: 72, color: context.colors.textTertiary)),
             )
           : ListingImage(url: car.coverPhoto);
     }

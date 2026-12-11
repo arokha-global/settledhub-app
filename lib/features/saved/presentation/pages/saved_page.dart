@@ -143,9 +143,9 @@ class _SavedRow extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         child: ListTile(
           onTap: path == null ? null : () => context.push(path),
-          leading: const CircleAvatar(
-            backgroundColor: AppColors.primaryLight,
-            child: Icon(Icons.bookmark, color: AppColors.primary),
+          leading: CircleAvatar(
+            backgroundColor: context.colors.primaryLight,
+            child: Icon(Icons.bookmark, color: context.colors.primary),
           ),
           title: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Column(
@@ -154,7 +154,7 @@ class _SavedRow extends StatelessWidget {
               if (e.subtitle != null) Text(e.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(meta, style: theme.textTheme.bodySmall),
               if (e.unavailable)
-                Text(e.unavailableText, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.warning)),
+                Text(e.unavailableText, style: theme.textTheme.bodySmall?.copyWith(color: context.colors.warning)),
             ],
           ),
           trailing: removing

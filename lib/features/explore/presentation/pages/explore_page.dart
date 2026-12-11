@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/theme_mode_selector.dart';
 
 class ExploreModule {
   const ExploreModule(this.title, this.subtitle, this.icon, this.path);
@@ -59,17 +60,18 @@ class ExplorePage extends StatelessWidget {
       appBar: AppBar(title: const Text('Explore')),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: kExploreModules.length,
+        itemCount: kExploreModules.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
+          if (i == kExploreModules.length) return const Card(child: ThemeModeSelector());
           final m = kExploreModules[i];
           return Card(
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               leading: Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-                child: Icon(m.icon, color: AppColors.primary),
+                decoration: BoxDecoration(color: context.colors.primaryLight, borderRadius: BorderRadius.circular(12)),
+                child: Icon(m.icon, color: context.colors.primary),
               ),
               title: Text(m.title, style: theme.textTheme.titleMedium),
               subtitle: Text(m.subtitle),

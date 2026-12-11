@@ -93,7 +93,7 @@ class _CitySheet extends StatelessWidget {
           for (final city in <String?>[null, ...kStoreCities])
             ListTile(
               title: Text(city ?? 'All Cities'),
-              trailing: selected == city ? const Icon(Icons.check, color: AppColors.primary) : null,
+              trailing: selected == city ? Icon(Icons.check, color: context.colors.primary) : null,
               selected: selected == city,
               onTap: () => Navigator.pop(context, _CityChoice(city)),
             ),
@@ -155,9 +155,9 @@ class _StoreCard extends StatelessWidget {
             AspectRatio(
               aspectRatio: 16 / 9,
               child: store.coverImage == null
-                  ? const ColoredBox(
-                      color: AppColors.primaryLight,
-                      child: Center(child: Icon(Icons.storefront_outlined, size: 40, color: AppColors.primary)),
+                  ? ColoredBox(
+                      color: context.colors.primaryLight,
+                      child: Center(child: Icon(Icons.storefront_outlined, size: 40, color: context.colors.primary)),
                     )
                   : ListingImage(url: store.coverImage),
             ),
@@ -186,7 +186,7 @@ class _StoreCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(Icons.place_outlined, size: 14, color: AppColors.textTertiary),
+                        Icon(Icons.place_outlined, size: 14, color: context.colors.textTertiary),
                         const SizedBox(width: 4),
                         Text(store.city!, style: theme.textTheme.bodySmall),
                       ],
@@ -210,11 +210,11 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = warm ? const Color(0xFFB45309) : AppColors.primary;
+    final fg = warm ? context.colors.warning : context.colors.primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: warm ? const Color(0xFFFEF3C7) : AppColors.primaryLight,
+        color: warm ? context.colors.warningLight : context.colors.primaryLight,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(

@@ -17,11 +17,11 @@ class FinancialDisclaimer extends StatelessWidget {
     container: true,
     child: Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-      child: const Row(
+      decoration: BoxDecoration(color: context.colors.primaryLight, borderRadius: BorderRadius.circular(12)),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+          Icon(Icons.info_outline, size: 18, color: context.colors.primary),
           SizedBox(width: 10),
           Expanded(child: Text(kFinancialDisclaimerLong)),
         ],

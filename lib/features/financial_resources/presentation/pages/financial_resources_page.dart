@@ -55,7 +55,7 @@ class _Hub extends StatelessWidget {
             children: [
               Text(
                 'GENERAL EDUCATIONAL GUIDANCE — NOT FINANCIAL ADVICE',
-                style: theme.textTheme.labelMedium?.copyWith(color: AppColors.primary),
+                style: theme.textTheme.labelMedium?.copyWith(color: context.colors.primary),
               ),
               const SizedBox(height: 6),
               Semantics(

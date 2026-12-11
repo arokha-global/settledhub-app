@@ -57,9 +57,9 @@ class JobCard extends StatelessWidget {
                           Text.rich(
                             TextSpan(
                               children: [
-                                const WidgetSpan(
+                                WidgetSpan(
                                   alignment: PlaceholderAlignment.middle,
-                                  child: Icon(Icons.place_outlined, size: 15, color: AppColors.textTertiary),
+                                  child: Icon(Icons.place_outlined, size: 15, color: context.colors.textTertiary),
                                 ),
                                 TextSpan(text: ' ${job.locationLabel}'),
                               ],
@@ -72,7 +72,7 @@ class JobCard extends StatelessWidget {
                           Text(
                             salary,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.primary,
+                              color: context.colors.primary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -101,10 +101,10 @@ class CompanyAvatar extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
+    decoration: BoxDecoration(color: context.colors.primaryLight, borderRadius: BorderRadius.circular(12)),
     child: Text(
       Formatters.initials(name),
-      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: size * 0.34),
+      style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w800, fontSize: size * 0.34),
     ),
   );
 }
@@ -120,9 +120,9 @@ class JobChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (tone) {
-      ChipTone.brand => (AppColors.primaryLight, AppColors.primary),
-      ChipTone.success => (AppColors.successLight, AppColors.success),
-      ChipTone.warning => (AppColors.warningLight, AppColors.warning),
+      ChipTone.brand => (context.colors.primaryLight, context.colors.primary),
+      ChipTone.success => (context.colors.successLight, context.colors.success),
+      ChipTone.warning => (context.colors.warningLight, context.colors.warning),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

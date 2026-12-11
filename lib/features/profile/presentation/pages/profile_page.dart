@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../shared/widgets/detail_widgets.dart';
+import '../../../../shared/widgets/theme_mode_selector.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/config/app_config.dart';
@@ -94,6 +96,8 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            const Card(child: ThemeModeSelector()),
+            const SizedBox(height: 16),
             Card(
               child: Column(
                 children: [
@@ -122,7 +126,7 @@ class ProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
+              style: OutlinedButton.styleFrom(foregroundColor: context.colors.error),
               onPressed: () => _confirmSignOut(context),
               icon: const Icon(Icons.logout),
               label: const Text('Sign out'),
@@ -155,11 +159,11 @@ class _Header extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 34,
-          backgroundColor: AppColors.primaryLight,
+          backgroundColor: context.colors.primaryLight,
           foregroundImage: user.avatar == null ? null : NetworkImage(user.avatar!),
           child: Text(
             Formatters.initials(user.name),
-            style: const TextStyle(fontSize: 22, color: AppColors.primary, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 22, color: context.colors.primary, fontWeight: FontWeight.w800),
           ),
         ),
         const SizedBox(width: 16),
@@ -207,13 +211,13 @@ class _Details extends StatelessWidget {
             for (final (icon, label, value) in rows)
               ListTile(
                 dense: true,
-                leading: Icon(icon, color: AppColors.textTertiary),
+                leading: Icon(icon, color: context.colors.textTertiary),
                 title: Text(label, style: Theme.of(context).textTheme.bodySmall),
                 subtitle: Text(
                   value ?? 'Not added',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: value == null ? AppColors.textTertiary : null,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(color: value == null ? context.colors.textTertiary : null),
                 ),
               ),
             if (user.bio != null)

@@ -198,6 +198,13 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000/api
 
 Release APK: `scripts/build_apk.sh`.
 
+## Design
+
+Colours, radii and fonts follow the website's `qa` branch (`src/styles/globals.css`):
+Harbour Blue `#0B3D91` actions, calm light surfaces (`#F7F8FA`, warm sand `#FAF8F4`), Nunito,
+and the same light and dark palettes. Read colours with `context.colors` (`lib/core/constants/app_colors.dart`)
+so screens follow the Light / Dark / System choice (Explore and Profile pages, saved on the device).
+
 ## Before the first store release
 
 - App id is `com.settledhub.app` on Android and iOS (it cannot change after the first Play upload).
@@ -208,4 +215,3 @@ Release APK: `scripts/build_apk.sh`.
   `android/app/build.gradle.kts`). Without it release builds are debug-signed.
 - Deep links: host the two files in [docs/deep-links](docs/deep-links/README.md) on the website
   and turn on Associated Domains for the App ID.
-- Optional: bundle Nunito (the website font) in `assets/fonts` and set `AppTheme.fontFamily`.

@@ -18,10 +18,7 @@ class AccommodationListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AccommodationListCubit()..load(),
-      child: const _AccommodationListView(),
-    );
+    return BlocProvider(create: (_) => AccommodationListCubit()..load(), child: const _AccommodationListView());
   }
 }
 
@@ -203,8 +200,7 @@ class _FilterSheetState extends State<_FilterSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final rentLabel =
-        '£${_rent.start.round()} – £${_rent.end.round()}${_rent.end >= _maxRent ? '+' : ''} per week';
+    final rentLabel = '£${_rent.start.round()} – £${_rent.end.round()}${_rent.end >= _maxRent ? '+' : ''} per week';
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -220,13 +216,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           const SizedBox(height: 20),
           Text('Rent', style: theme.textTheme.titleMedium),
           Text(rentLabel, style: theme.textTheme.bodySmall),
-          RangeSlider(
-            values: _rent,
-            min: 0,
-            max: _maxRent,
-            divisions: 24,
-            onChanged: (v) => setState(() => _rent = v),
-          ),
+          RangeSlider(values: _rent, min: 0, max: _maxRent, divisions: 24, onChanged: (v) => setState(() => _rent = v)),
           const SizedBox(height: 8),
           Text('Bedrooms', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -237,9 +227,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ChoiceChip(
                   label: Text(n == null ? 'Any' : '$n'),
                   selected: _bedrooms == n,
-                  selectedColor: AppColors.primary,
+                  selectedColor: context.colors.primary,
                   labelStyle: TextStyle(
-                    color: _bedrooms == n ? Colors.white : AppColors.primary,
+                    color: _bedrooms == n ? Colors.white : context.colors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => setState(() => _bedrooms = n),
@@ -251,10 +241,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => Navigator.pop(
-                    context,
-                    AccommodationFilters(search: widget.initial.search),
-                  ),
+                  onPressed: () => Navigator.pop(context, AccommodationFilters(search: widget.initial.search)),
                   child: const Text('Reset'),
                 ),
               ),

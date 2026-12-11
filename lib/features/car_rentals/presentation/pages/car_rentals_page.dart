@@ -120,10 +120,10 @@ class _CarCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   car.coverPhoto == null
-                      ? const ColoredBox(
-                          color: AppColors.surfaceMuted,
+                      ? ColoredBox(
+                          color: context.colors.surfaceMuted,
                           child: Center(
-                            child: Icon(Icons.directions_car_outlined, size: 40, color: AppColors.textTertiary),
+                            child: Icon(Icons.directions_car_outlined, size: 40, color: context.colors.textTertiary),
                           ),
                         )
                       : ListingImage(url: car.coverPhoto),
@@ -131,7 +131,7 @@ class _CarCard extends StatelessWidget {
                     Positioned(
                       left: 8,
                       top: 8,
-                      child: _Tag(car.transmissionLabel!, Colors.white, AppColors.textPrimary),
+                      child: _Tag(car.transmissionLabel!, Colors.white, context.colors.textPrimary),
                     ),
                   if (showType)
                     Positioned(
@@ -155,7 +155,10 @@ class _CarCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     car.priceLabel,
-                    style: theme.textTheme.titleLarge?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: context.colors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ],
               ),

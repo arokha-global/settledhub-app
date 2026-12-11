@@ -187,7 +187,8 @@ class _JobApplyPageState extends State<JobApplyPage> {
         body: AppEmptyView(
           icon: Icons.check_circle_outline,
           title: 'Application sent',
-          message: 'Your application${job?.companyName == null ? '' : ' to ${job!.companyName}'} '
+          message:
+              'Your application${job?.companyName == null ? '' : ' to ${job!.companyName}'} '
               'has been sent. The employer will contact you directly.',
           action: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(200, 46)),
@@ -221,8 +222,11 @@ class _JobApplyPageState extends State<JobApplyPage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(12)),
-                child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+                decoration: BoxDecoration(color: context.colors.errorLight, borderRadius: BorderRadius.circular(12)),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: context.colors.error, fontWeight: FontWeight.w600),
+                ),
               ),
             _section(theme, 'Your details'),
             AppTextField(
@@ -256,7 +260,7 @@ class _JobApplyPageState extends State<JobApplyPage> {
                 side: BorderSide(
                   color: _showMissing && (_cv == null || _cv!.problem != null)
                       ? theme.colorScheme.error
-                      : AppColors.border,
+                      : context.colors.border,
                 ),
               ),
               onPressed: _pickCv,
@@ -267,7 +271,9 @@ class _JobApplyPageState extends State<JobApplyPage> {
               padding: const EdgeInsets.only(top: 6, left: 4),
               child: Text(
                 _cv?.problem ??
-                    (_showMissing && _cv == null ? 'Please upload your CV' : 'PDF, Word, Markdown or image, up to 5 MB'),
+                    (_showMissing && _cv == null
+                        ? 'Please upload your CV'
+                        : 'PDF, Word, Markdown or image, up to 5 MB'),
                 style: (_cv?.problem != null || (_showMissing && _cv == null)) ? errorStyle : theme.textTheme.bodySmall,
               ),
             ),
@@ -275,9 +281,7 @@ class _JobApplyPageState extends State<JobApplyPage> {
             DropdownButtonFormField<String>(
               initialValue: _rightToWork,
               hint: const Text('Select your status'),
-              items: [
-                for (final e in kRightToWork.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-              ],
+              items: [for (final e in kRightToWork.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
               validator: (v) => v == null ? 'Please select your right to work status' : null,
               onChanged: (v) => setState(() {
                 _rightToWork = v;
@@ -289,9 +293,7 @@ class _JobApplyPageState extends State<JobApplyPage> {
               DropdownButtonFormField<String>(
                 initialValue: _visaType,
                 hint: const Text('Visa type needed'),
-                items: [
-                  for (final e in kVisaTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-                ],
+                items: [for (final e in kVisaTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
                 validator: (v) => v == null ? 'Please specify your visa type' : null,
                 onChanged: (v) => setState(() => _visaType = v),
               ),
@@ -301,7 +303,7 @@ class _JobApplyPageState extends State<JobApplyPage> {
               style: OutlinedButton.styleFrom(
                 alignment: Alignment.centerLeft,
                 side: BorderSide(
-                  color: _showMissing && _startDate == null ? theme.colorScheme.error : AppColors.border,
+                  color: _showMissing && _startDate == null ? theme.colorScheme.error : context.colors.border,
                 ),
               ),
               onPressed: _pickDate,
@@ -321,12 +323,7 @@ class _JobApplyPageState extends State<JobApplyPage> {
               ],
             ],
             _section(theme, 'Optional'),
-            AppTextField(
-              controller: _cover,
-              label: 'Cover letter',
-              hint: 'Why are you a good fit?',
-              maxLines: 6,
-            ),
+            AppTextField(controller: _cover, label: 'Cover letter', hint: 'Why are you a good fit?', maxLines: 6),
             const SizedBox(height: 14),
             AppTextField(
               controller: _linkedin,
@@ -358,7 +355,7 @@ class _JobApplyPageState extends State<JobApplyPage> {
   }
 
   Widget _section(ThemeData theme, String text) => Padding(
-        padding: const EdgeInsets.only(top: 22, bottom: 10),
-        child: Text(text, style: theme.textTheme.titleMedium),
-      );
+    padding: const EdgeInsets.only(top: 22, bottom: 10),
+    child: Text(text, style: theme.textTheme.titleMedium),
+  );
 }

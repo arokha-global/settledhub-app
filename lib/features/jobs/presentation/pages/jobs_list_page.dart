@@ -108,9 +108,9 @@ class _JobsListViewState extends State<_JobsListView> {
                       child: ChoiceChip(
                         label: Text(entry.value),
                         selected: state.filters.jobType == entry.key,
-                        selectedColor: AppColors.primary,
+                        selectedColor: context.colors.primary,
                         labelStyle: TextStyle(
-                          color: state.filters.jobType == entry.key ? Colors.white : AppColors.primary,
+                          color: state.filters.jobType == entry.key ? Colors.white : context.colors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) => cubit.setJobType(entry.key),

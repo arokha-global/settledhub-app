@@ -217,13 +217,13 @@ class AdviserAvatar extends StatelessWidget {
         height: size,
         child: url == null
             ? ColoredBox(
-                color: AppColors.primaryLight,
-                child: Icon(Icons.person_outline, color: AppColors.primary, size: size / 2),
+                color: context.colors.primaryLight,
+                child: Icon(Icons.person_outline, color: context.colors.primary, size: size / 2),
               )
             : CachedNetworkImage(
                 imageUrl: url,
                 fit: BoxFit.cover,
-                errorWidget: (_, _, _) => const ColoredBox(color: AppColors.primaryLight),
+                errorWidget: (_, _, _) => ColoredBox(color: context.colors.primaryLight),
               ),
       ),
     );
@@ -238,7 +238,7 @@ class AdviserCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = adviser;
     final theme = Theme.of(context);
-    final rate = Text(a.rateLabel, style: theme.textTheme.titleSmall?.copyWith(color: AppColors.primary));
+    final rate = Text(a.rateLabel, style: theme.textTheme.titleSmall?.copyWith(color: context.colors.primary));
     final largeText = MediaQuery.textScalerOf(context).scale(10) > 13;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -268,7 +268,7 @@ class AdviserCard extends StatelessWidget {
                         ),
                         if (a.verified) ...[
                           const SizedBox(width: 4),
-                          const Icon(Icons.verified, size: 16, color: AppColors.primary, semanticLabel: 'Verified'),
+                          Icon(Icons.verified, size: 16, color: context.colors.primary, semanticLabel: 'Verified'),
                         ],
                       ],
                     ),

@@ -97,7 +97,7 @@ class _BlogPostPageState extends State<BlogPostPage> {
                 child: CachedNetworkImage(
                   imageUrl: hero,
                   fit: BoxFit.cover,
-                  errorWidget: (_, _, _) => const ColoredBox(color: AppColors.primaryLight),
+                  errorWidget: (_, _, _) => ColoredBox(color: context.colors.primaryLight),
                 ),
               ),
             Padding(
@@ -121,10 +121,10 @@ class _BlogPostPageState extends State<BlogPostPage> {
                     children: [
                       CircleAvatar(
                         radius: 16,
-                        backgroundColor: AppColors.primaryLight,
+                        backgroundColor: context.colors.primaryLight,
                         child: Text(
                           p.authorInitials,
-                          style: const TextStyle(fontSize: 12, color: AppColors.primary),
+                          style: TextStyle(fontSize: 12, color: context.colors.primary),
                           semanticsLabel: '',
                         ),
                       ),

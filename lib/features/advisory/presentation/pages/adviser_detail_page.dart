@@ -108,8 +108,8 @@ class _AdviserDetailPageState extends State<AdviserDetailPage> {
                         children: [
                           Chip(label: Text(a.categoryLabel)),
                           if (a.verified)
-                            const Chip(
-                              avatar: Icon(Icons.verified, size: 16, color: AppColors.primary),
+                            Chip(
+                              avatar: Icon(Icons.verified, size: 16, color: context.colors.primary),
                               label: Text('Verified'),
                             ),
                           Chip(label: Text(a.rateLabel)),

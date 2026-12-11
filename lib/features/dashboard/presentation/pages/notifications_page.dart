@@ -29,12 +29,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
     context.read<DashboardCubit>().markRead(n);
     final link = n.link;
     if (link == null) return;
-    if (link.startsWith('/accommodation/')) {
+    if (RegExp(r'^/(accommodation|jobs|marketplace)/[^/]+$').hasMatch(link)) {
       context.push(link);
     } else if (link == RouteNames.dashboard || link.startsWith('/dashboard/listings')) {
       context.go(RouteNames.dashboard);
     } else if (link.startsWith(RouteNames.messages)) {
-      context.go(RouteNames.messages);
+      context.push(RouteNames.messages);
     }
   }
 

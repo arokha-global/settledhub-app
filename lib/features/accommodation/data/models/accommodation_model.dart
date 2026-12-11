@@ -92,7 +92,7 @@ class Accommodation extends Equatable {
       bathrooms: json['bathrooms'] == null ? null : J.integer(json['bathrooms']),
       rentPerWeek: J.dblOrNull(json['rentPerWeek']),
       deposit: J.dblOrNull(json['deposit']),
-      availableFrom: J.date(json['availableFrom']),
+      availableFrom: J.dateOnly(json['availableFrom']),
       minLease: J.strOrNull(json['minLease']),
       furnished: J.strOrNull(json['furnished']),
       billsIncluded: _billList(json['billsIncluded']),

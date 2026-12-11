@@ -15,6 +15,13 @@ import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/dashboard/presentation/pages/messages_page.dart';
 import '../../features/dashboard/presentation/pages/notifications_page.dart';
+import '../../features/jobs/data/models/job_model.dart';
+import '../../features/jobs/presentation/pages/job_apply_page.dart';
+import '../../features/jobs/presentation/pages/job_detail_page.dart';
+import '../../features/jobs/presentation/pages/jobs_list_page.dart';
+import '../../features/marketplace/data/models/marketplace_item.dart';
+import '../../features/marketplace/presentation/pages/marketplace_detail_page.dart';
+import '../../features/marketplace/presentation/pages/marketplace_list_page.dart';
 import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/shell/main_shell_page.dart';
@@ -104,10 +111,49 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
               ),
             ]),
             StatefulShellBranch(routes: [
-              GoRoute(path: RouteNames.dashboard, builder: (_, _) => const DashboardPage()),
+              GoRoute(
+                path: RouteNames.jobs,
+                builder: (_, _) => const JobsListPage(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (_, s) => JobDetailPage(
+                      id: s.pathParameters['id']!,
+                      preview: s.extra is Job ? s.extra as Job : null,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'apply',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, s) => JobApplyPage(
+                          id: s.pathParameters['id']!,
+                          job: s.extra is Job ? s.extra as Job : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ]),
             StatefulShellBranch(routes: [
-              GoRoute(path: RouteNames.messages, builder: (_, _) => const MessagesPage()),
+              GoRoute(
+                path: RouteNames.marketplace,
+                builder: (_, _) => const MarketplaceListPage(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (_, s) => MarketplaceDetailPage(
+                      id: s.pathParameters['id']!,
+                      preview: s.extra is MarketplaceItem ? s.extra as MarketplaceItem : null,
+                    ),
+                  ),
+                ],
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(path: RouteNames.dashboard, builder: (_, _) => const DashboardPage()),
             ]),
             StatefulShellBranch(routes: [
               GoRoute(path: RouteNames.profile, builder: (_, _) => const ProfilePage()),
@@ -116,6 +162,7 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
         ),
 
         // ----- Pushed over the tabs -------------------------------------------
+        _page(RouteNames.messages, (_) => const MessagesPage()),
         _page(RouteNames.notifications, (_) => const NotificationsPage()),
         _page(RouteNames.editProfile, (_) => const EditProfilePage()),
       ],

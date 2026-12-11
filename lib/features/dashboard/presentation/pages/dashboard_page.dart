@@ -44,7 +44,15 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Dashboard'),
-        actions: const [NotificationBell(), SizedBox(width: 4)],
+        actions: [
+          IconButton(
+            tooltip: 'Messages',
+            onPressed: () => context.push(RouteNames.messages),
+            icon: const Icon(Icons.chat_bubble_outline),
+          ),
+          const NotificationBell(),
+          const SizedBox(width: 4),
+        ],
       ),
       body: BlocBuilder<DashboardCubit, DashboardState>(
         builder: (context, state) {
@@ -165,9 +173,9 @@ class _QuickActions extends StatelessWidget {
     return Row(
       children: [
         action(Icons.home_work_outlined, 'Find a place', () => context.go(RouteNames.accommodation)),
-        action(Icons.chat_bubble_outline, 'Messages', () => context.go(RouteNames.messages)),
-        action(Icons.notifications_none, 'Alerts', () => context.push(RouteNames.notifications)),
-        action(Icons.person_outline, 'Profile', () => context.go(RouteNames.profile)),
+        action(Icons.chat_bubble_outline, 'Messages', () => context.push(RouteNames.messages)),
+        action(Icons.work_outline, 'Find a job', () => context.go(RouteNames.jobs)),
+        action(Icons.storefront_outlined, 'Buy & sell', () => context.go(RouteNames.marketplace)),
       ],
     );
   }

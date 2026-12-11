@@ -13,16 +13,24 @@ class RouteNames {
 
   // Tabs
   static const String accommodation = '/accommodation';
+  static const String jobs = '/jobs';
+  static const String marketplace = '/marketplace';
   static const String dashboard = '/dashboard';
-  static const String messages = '/dashboard/messages';
   static const String profile = '/dashboard/profile';
 
   // Pushed screens
   static const String accommodationDetail = '/accommodation/:id';
+  static const String jobDetail = '/jobs/:id';
+  static const String jobApply = '/jobs/:id/apply';
+  static const String marketplaceDetail = '/marketplace/:id';
+  static const String messages = '/dashboard/messages';
   static const String notifications = '/dashboard/notifications';
   static const String editProfile = '/dashboard/profile/edit';
 
   static String accommodationDetailPath(String id) => '/accommodation/$id';
+  static String jobDetailPath(String id) => '/jobs/$id';
+  static String jobApplyPath(String id) => '/jobs/$id/apply';
+  static String marketplaceDetailPath(String id) => '/marketplace/$id';
 
   /// Sign-in that returns to [from] afterwards.
   static String signInFrom(String from) => '$signIn?from=${Uri.encodeQueryComponent(from)}';
@@ -35,6 +43,7 @@ class RouteNames {
       path == forgotPassword;
 
   /// Screens anyone can open without an account (like the website's public pages).
+  /// Job applications are public too: the backend accepts guest applications.
   static bool isPublicPath(String path) =>
-      isAuthPath(path) || path == accommodation || path.startsWith('$accommodation/');
+      isAuthPath(path) || [accommodation, jobs, marketplace].any((p) => path == p || path.startsWith('$p/'));
 }

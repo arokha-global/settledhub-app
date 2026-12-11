@@ -8,6 +8,18 @@ class Formatters {
 
   static String gbp(num? v) => v == null ? '—' : _gbp.format(v);
 
+  static final NumberFormat _gbp2 = NumberFormat.currency(locale: 'en_GB', symbol: '£', decimalDigits: 2);
+
+  /// Marketplace prices are stored in pence: 1250 -> "£12.50", 0 -> "Free".
+  static String pence(num? v) {
+    if (v == null) return 'Price on request';
+    if (v == 0) return 'Free';
+    return v % 100 == 0 ? _gbp.format(v / 100) : _gbp2.format(v / 100);
+  }
+
+  /// Annual salary in pounds: 28000 -> "£28k".
+  static String salaryK(num v) => v >= 1000 ? '£${(v / 1000).toStringAsFixed(v % 1000 == 0 ? 0 : 1)}k' : _gbp.format(v);
+
   static String perWeek(num? v) => v == null ? 'Price on request' : '${gbp(v)}/week';
 
   static String date(DateTime? d) => d == null ? '—' : _day.format(d);

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/widgets/bottom_nav_bar.dart';
 
-/// Tabs (Stays, Dashboard, Messages, Profile). Each tab keeps its own
+/// Tabs (Stays, Jobs, Market, Dashboard, Profile). Each tab keeps its own
 /// navigation stack and scroll position (StatefulShellRoute.indexedStack),
 /// as in app-divinecenter's CustomerShellPage.
 class MainShellPage extends StatelessWidget {

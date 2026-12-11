@@ -22,6 +22,15 @@ class ApiEndpoints {
   static String accommodationById(String id) => '/v1/accommodation/$id';
   static String accommodationEnquiry(String id) => '/v1/accommodation/$id/enquiry';
 
+  // ----- Jobs (cursor pagination) ------------------------------------------
+  static const String jobs = '/v1/jobs';
+  static String jobById(String id) => '/v1/jobs/$id';
+  static String jobApply(String id) => '/v1/jobs/$id/apply';
+
+  // ----- Marketplace (page pagination; prices in pence) ---------------------
+  static const String marketplace = '/v1/marketplace';
+  static String marketplaceById(String id) => '/v1/marketplace/$id';
+
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
   static const String notificationsReadAll = '/v1/notifications/read-all';

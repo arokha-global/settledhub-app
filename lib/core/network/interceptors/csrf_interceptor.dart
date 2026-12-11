@@ -64,6 +64,8 @@ class CsrfInterceptor extends QueuedInterceptor {
       if (token == null) return handler.next(err);
       _apply(req, token);
       req.extra[_retriedKey] = true;
+      // A multipart body can only be sent once; resend a fresh copy.
+      if (req.data is FormData) req.data = (req.data as FormData).clone();
       handler.resolve(await _plain.fetch<dynamic>(req));
     } on DioException catch (e) {
       handler.next(e);

@@ -2,6 +2,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/json.dart';
+import '../../../saved/data/repositories/saved_repository.dart';
 import '../models/accommodation_model.dart';
 
 /// Enquiry form fields (schemas/accommodation-enquiry.schema.ts).
@@ -30,9 +31,12 @@ class EnquiryRequest {
 }
 
 class AccommodationRepository {
-  AccommodationRepository([ApiClient? api]) : _api = api ?? ApiClient.instance;
+  AccommodationRepository([ApiClient? api, SavedRepository? saved])
+      : _api = api ?? ApiClient.instance,
+        _saved = saved ?? SavedRepository(api);
 
   final ApiClient _api;
+  final SavedRepository _saved;
 
   Future<Paged<Accommodation>> list({
     AccommodationFilters filters = const AccommodationFilters(),
@@ -56,17 +60,8 @@ class AccommodationRepository {
       _api.post(ApiEndpoints.accommodationEnquiry(id), data: request.toJson());
 
   /// Ids of accommodation the user has saved.
-  Future<Set<String>> savedIds() async {
-    final rows = J.maps(J.unwrap(await _api.get(ApiEndpoints.mySaved)));
-    return rows
-        .where((r) => J.str(r['listingType']) == 'ACCOMMODATION')
-        .map((r) => J.id(r['listingId']))
-        .toSet();
-  }
+  Future<Set<String>> savedIds() => _saved.ids(SavedType.accommodation);
 
   /// Saves or un-saves (the backend toggles).
-  Future<void> toggleSaved(String id) => _api.post(
-        ApiEndpoints.mySaved,
-        data: {'listingType': 'ACCOMMODATION', 'listingId': id},
-      );
+  Future<void> toggleSaved(String id) => _saved.toggle(SavedType.accommodation, id);
 }

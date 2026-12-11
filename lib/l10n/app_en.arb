@@ -2,6 +2,8 @@
   "@@locale": "en",
   "appTitle": "SettledHub",
   "tabHome": "Stays",
+  "tabJobs": "Jobs",
+  "tabMarket": "Market",
   "tabDashboard": "Dashboard",
   "tabMessages": "Messages",
   "tabProfile": "Profile"

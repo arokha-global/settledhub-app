@@ -36,6 +36,9 @@ lib/
   features/
     auth/                  data/ domain/ presentation/ (bloc, pages, widgets)
     accommodation/         data/ presentation/ (cubit, pages, widgets)
+    jobs/                  data/ presentation/ (browse, detail, apply with CV upload)
+    marketplace/           data/ presentation/ (browse, detail, seller contact)
+    saved/                 shared save (heart) for accommodation, jobs, marketplace
     dashboard/             data/ presentation/ (overview, notifications, messages)
     profile/               data/ presentation/ (profile, edit profile)
     shell/                 bottom-tab shell
@@ -44,7 +47,7 @@ lib/
 test/                      logic, bloc and widget tests
 ```
 
-## Migrated so far (phase 1)
+## Migrated so far
 
 | Website | App | API |
 | --- | --- | --- |
@@ -53,13 +56,29 @@ test/                      logic, bloc and widget tests
 | `/forgot-password` | Send reset link | `POST /auth/forgot-password` |
 | `/accommodation` | Browse with search, city / rent / bedroom filters, infinite scroll | `GET /v1/accommodation` |
 | `/accommodation/:id` | Gallery, details, save, enquiry form | `GET /v1/accommodation/:id`, `POST …/enquiry`, `/v1/users/me/saved` |
+| `/jobs` | Browse with keyword, location and job-type filters (cursor paging) | `GET /v1/jobs` |
+| `/jobs/:id`, `/jobs/:id/apply` | Detail, save, apply with CV upload (guests too, like the website) | `GET /v1/jobs/:id`, `POST /v1/jobs/:id/apply` (multipart) |
+| `/marketplace` | Browse with category, condition, max price, city and sort | `GET /v1/marketplace` |
+| `/marketplace/:id` | Photos, details, save, contact the seller by phone, WhatsApp or link | `GET /v1/marketplace/:id` |
 | `/dashboard` | Greeting, stats, my listings, latest notifications | `/v1/users/me/listings`, `/v1/notifications` |
 | `/dashboard/notifications` | List, mark read / mark all read | `PATCH /v1/notifications/…` |
 | `/dashboard/messages` | Empty state (same as the website; no API yet) | none |
 | `/dashboard/profile` | Profile, edit, sign out | `GET/PATCH /v1/users/me` |
 
-Not migrated yet: jobs, marketplace, events, advisory, loans, local stores,
-airport pickup, car rentals, blog, posting listings, Google sign-in, admin.
+Tabs: Stays · Jobs · Market · Dashboard · Profile. Messages and notifications open
+from the dashboard's app bar.
+
+Not migrated yet: events, advisory, loans, local stores, airport pickup, car rentals,
+blog, posting listings, Google sign-in, admin.
+
+Notes from the migration:
+- Marketplace prices are stored in **pence** (the website divides by 100); rent and
+  salaries are in pounds.
+- `POST /v1/marketplace/:id/enquiry` is a stub on the backend (returns "sent", stores
+  and emails nothing), so the app uses the seller's phone / WhatsApp / link instead,
+  as the website does.
+- Job CVs must be PDF, Word, Markdown or an image, up to 5 MB. The app sets the
+  file's MIME type explicitly because the backend checks it.
 
 ## How sign-in works (no backend changes needed)
 

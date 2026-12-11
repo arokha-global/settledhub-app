@@ -59,6 +59,16 @@ class J {
     return DateTime.tryParse(v.toString())?.toLocal();
   }
 
+  /// Calendar dates (deadlines, move-in / available-from) are stored as
+  /// midnight UTC. Keep the UTC day so it is not shifted a day back west of UK.
+  static DateTime? dateOnly(dynamic v) {
+    if (v == null) return null;
+    final p = v is DateTime ? v : DateTime.tryParse(v.toString());
+    if (p == null) return null;
+    // "2026-12-01T00:00:00Z" parses as UTC; a bare "2026-12-01" as local — use its own day either way.
+    return DateTime(p.year, p.month, p.day);
+  }
+
   /// Mongo ids arrive as a string, `{ _id }` (populated) or `{ $oid }`.
   static String id(dynamic v) {
     if (v == null) return '';
@@ -120,6 +130,26 @@ class Paged<T> {
       total: J.integer(meta['total'], items.length),
       page: J.integer(meta['page'], page),
       limit: J.integer(meta['limit'], limit),
+    );
+  }
+}
+
+/// A page from a cursor-paginated endpoint: `{ data, meta: { cursor?, limit } }`.
+/// `meta.cursor` is present only when there are more results (e.g. GET /v1/jobs).
+class CursorPage<T> {
+  const CursorPage({required this.items, this.nextCursor});
+
+  final List<T> items;
+  final String? nextCursor;
+
+  bool get hasMore => nextCursor != null && nextCursor!.isNotEmpty;
+
+  static CursorPage<T> fromJson<T>(dynamic raw, T Function(Map<String, dynamic>) parse) {
+    final m = J.map(raw);
+    final meta = J.map(m['meta']);
+    return CursorPage(
+      items: J.maps(m['data']).map(parse).toList(),
+      nextCursor: J.strOrNull(meta['cursor']),
     );
   }
 }

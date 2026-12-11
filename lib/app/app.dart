@@ -7,6 +7,7 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/theme_cubit.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/platform_settings/presentation/availability_pages.dart';
 import '../features/platform_settings/presentation/public_settings_cubit.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -58,6 +59,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Signed out from a signed-in screen (button or expired session): the
     // router redirect handles protected screens; land on browse otherwise.
     if (state is AuthUnauthenticated) {
+      DashboardPage.onboardingChecked = false;
       final path = _router.routerDelegate.currentConfiguration.uri.path;
       if (!RouteNames.isPublicPath(path)) _router.go(RouteNames.signIn);
     }

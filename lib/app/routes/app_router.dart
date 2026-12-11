@@ -31,6 +31,8 @@ import '../../features/blog/presentation/pages/blog_list_page.dart';
 import '../../features/blog/presentation/pages/blog_post_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
 import '../../features/my_listings/presentation/pages/my_listings_page.dart';
+import '../../features/onboarding/data/onboarding_models.dart';
+import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/platform_settings/data/public_settings.dart';
 import '../../features/platform_settings/presentation/availability_pages.dart';
 import '../../features/platform_settings/presentation/public_settings_cubit.dart';
@@ -209,6 +211,10 @@ GoRouter createRouter(AuthBloc auth, PublicSettingsCubit settings) => GoRouter(
         ),
 
         // ----- Pushed over the tabs -------------------------------------------
+        _page(
+          RouteNames.onboarding,
+          (s) => OnboardingPage(startAt: OnboardingStep.fromQuery(s.uri.queryParameters['step'])),
+        ),
         _page(RouteNames.messages, (_) => const MessagesPage()),
         _page(RouteNames.notifications, (_) => const NotificationsPage()),
         _page(RouteNames.editProfile, (_) => const EditProfilePage()),

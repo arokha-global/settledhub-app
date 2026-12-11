@@ -65,6 +65,13 @@ class ProfilePage extends StatelessWidget {
                   ),
                   const Divider(),
                   ListTile(
+                    leading: const Icon(Icons.school_outlined),
+                    title: const Text('Study, arrival and interests'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(RouteNames.onboarding),
+                  ),
+                  const Divider(),
+                  ListTile(
                     leading: const Icon(Icons.list_alt),
                     title: const Text('My listings'),
                     trailing: const Icon(Icons.chevron_right),

@@ -11,6 +11,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../explore/presentation/pages/explore_page.dart';
 import '../../data/models/dashboard_models.dart';
 import '../cubit/dashboard_cubit.dart';
+import '../../../onboarding/data/onboarding_repository.dart';
 import '../../../platform_settings/data/public_settings.dart';
 import '../../../platform_settings/presentation/public_settings_cubit.dart';
 import '../widgets/listing_status_badge.dart';
@@ -18,7 +19,13 @@ import '../widgets/notification_bell.dart';
 
 /// Dashboard overview (website: /dashboard): greeting, stats, my listings, latest notifications.
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({super.key, this.onboarding});
+
+  final OnboardingRepository? onboarding;
+
+  /// The website sends students who have not finished onboarding there from the dashboard;
+  /// the app checks once per launch so Cancel is respected.
+  static bool onboardingChecked = false;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -29,6 +36,16 @@ class _DashboardPageState extends State<DashboardPage> {
   void initState() {
     super.initState();
     context.read<DashboardCubit>().load();
+    _checkOnboarding();
+  }
+
+  Future<void> _checkOnboarding() async {
+    if (DashboardPage.onboardingChecked) return;
+    try {
+      final profile = await (widget.onboarding ?? OnboardingRepository()).fetch();
+      DashboardPage.onboardingChecked = true;
+      if (!profile.completed && mounted) context.push(RouteNames.onboarding);
+    } catch (_) {}
   }
 
   static String greeting([DateTime? now]) {

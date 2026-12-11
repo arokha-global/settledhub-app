@@ -17,6 +17,7 @@ class ApiEndpoints {
 
   // ----- Current user -------------------------------------------------------
   static const String me = '/v1/users/me';
+  static const String onboarding = '/v1/users/me/onboarding';
   static const String myListings = '/v1/users/me/listings';
   static const String mySaved = '/v1/users/me/saved';
 

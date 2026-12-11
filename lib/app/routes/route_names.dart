@@ -17,6 +17,7 @@ class RouteNames {
   static const String marketplace = '/marketplace';
   static const String dashboard = '/dashboard';
   static const String profile = '/dashboard/profile';
+  static const String onboarding = '/dashboard/onboarding';
 
   // Pushed screens
   static const String accommodationDetail = '/accommodation/:id';

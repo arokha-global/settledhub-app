@@ -38,6 +38,7 @@ class RouteNames {
   // Explore hub and its modules (pushed over the tabs)
   static const String explore = '/explore';
   static const String webFallback = '/web';
+  static const String unavailable = '/unavailable';
   static const String events = '/events';
   static const String eventDetail = '/events/:id';
   static const String localStores = '/local-stores';
@@ -75,6 +76,7 @@ class RouteNames {
   static bool isAuthPath(String path) =>
       path == splash ||
       path == webFallback ||
+      path == unavailable ||
       path == signIn ||
       path == signUp ||
       path == verifyEmail ||

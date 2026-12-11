@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/theme_mode_selector.dart';
+import '../../../platform_settings/data/public_settings.dart';
+import '../../../platform_settings/presentation/public_settings_cubit.dart';
 
 class ExploreModule {
   const ExploreModule(this.title, this.subtitle, this.icon, this.path);
@@ -11,6 +13,8 @@ class ExploreModule {
   final String subtitle;
   final IconData icon;
   final String path;
+
+  PlatformModule? get module => PlatformModule.forPath(path);
 }
 
 /// The website's other services, kept off the bottom bar (which stays at five tabs).
@@ -56,15 +60,17 @@ class ExplorePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final settings = context.platformSettings;
+    final modules = kExploreModules.where((m) => settings.isPathEnabled(m.path)).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: kExploreModules.length + 1,
+        itemCount: modules.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
-          if (i == kExploreModules.length) return const Card(child: ThemeModeSelector());
-          final m = kExploreModules[i];
+          if (i == modules.length) return const Card(child: ThemeModeSelector());
+          final m = modules[i];
           return Card(
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

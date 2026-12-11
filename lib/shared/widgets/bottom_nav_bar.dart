@@ -1,30 +1,63 @@
 import 'package:flutter/material.dart';
 
-/// Main tabs: Stays, Jobs, Market, Dashboard, Profile.
+import '../../features/platform_settings/data/public_settings.dart';
+
+/// One bottom tab; [module] ties it to an admin module switch.
+class AppTab {
+  const AppTab(this.destination, [this.module]);
+  final NavigationDestination destination;
+  final PlatformModule? module;
+}
+
+/// Main tabs: Stays, Jobs, Market, Dashboard, Profile, in shell branch order.
 class AppBottomNavBar extends StatelessWidget {
-  const AppBottomNavBar({super.key, required this.currentIndex, required this.onTap});
+  const AppBottomNavBar({super.key, required this.currentBranch, required this.onTap, required this.settings});
 
-  final int currentIndex;
+  final int currentBranch;
   final ValueChanged<int> onTap;
+  final PublicSettings settings;
 
-  static const destinations = [
-    NavigationDestination(icon: Icon(Icons.home_work_outlined), selectedIcon: Icon(Icons.home_work), label: 'Stays'),
-    NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'Jobs'),
-    NavigationDestination(
-      icon: Icon(Icons.storefront_outlined),
-      selectedIcon: Icon(Icons.storefront),
-      label: 'Market',
+  static const tabs = [
+    AppTab(
+      NavigationDestination(icon: Icon(Icons.home_work_outlined), selectedIcon: Icon(Icons.home_work), label: 'Stays'),
+      PlatformModule.accommodation,
     ),
-    NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Dashboard'),
-    NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+    AppTab(
+      NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'Jobs'),
+      PlatformModule.jobs,
+    ),
+    AppTab(
+      NavigationDestination(
+        icon: Icon(Icons.storefront_outlined),
+        selectedIcon: Icon(Icons.storefront),
+        label: 'Market',
+      ),
+      PlatformModule.marketplace,
+    ),
+    AppTab(
+      NavigationDestination(
+        icon: Icon(Icons.dashboard_outlined),
+        selectedIcon: Icon(Icons.dashboard),
+        label: 'Dashboard',
+      ),
+    ),
+    AppTab(NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile')),
+  ];
+
+  /// Branch indexes of the tabs to show.
+  static List<int> visibleBranches(PublicSettings settings) => [
+    for (var i = 0; i < tabs.length; i++)
+      if (tabs[i].module == null || settings.isEnabled(tabs[i].module!)) i,
   ];
 
   @override
   Widget build(BuildContext context) {
+    final visible = visibleBranches(settings);
+    final selected = visible.indexOf(currentBranch);
     return NavigationBar(
-      selectedIndex: currentIndex,
-      onDestinationSelected: onTap,
-      destinations: destinations,
+      selectedIndex: selected < 0 ? 0 : selected,
+      onDestinationSelected: (i) => onTap(visible[i]),
+      destinations: [for (final b in visible) tabs[b].destination],
     );
   }
 }

@@ -56,7 +56,7 @@ test/                      logic, bloc and widget tests
 | `/forgot-password` | Send reset link | `POST /auth/forgot-password` |
 | `/accommodation` | Browse with search, city / rent / bedroom filters, infinite scroll | `GET /v1/accommodation` |
 | `/accommodation/:id` | Gallery, details, save, enquiry form | `GET /v1/accommodation/:id`, `POST …/enquiry`, `/v1/users/me/saved` |
-| `/jobs` | Browse with keyword, location and job-type filters (cursor paging) | `GET /v1/jobs` |
+| `/jobs` | Browse with keyword, location and job-type filters (cursor paging). Hidden for now, like on the website (`kHiddenModules`) | `GET /v1/jobs` |
 | `/jobs/:id`, `/jobs/:id/apply` | Detail, save, apply with CV upload (guests too, like the website) | `GET /v1/jobs/:id`, `POST /v1/jobs/:id/apply` (multipart) |
 | `/marketplace` | Browse with category, condition, max price, city and sort | `GET /v1/marketplace` |
 | `/marketplace/:id` | Photos, details, save, contact the seller by phone, WhatsApp or link | `GET /v1/marketplace/:id` |
@@ -78,6 +78,7 @@ test/                      logic, bloc and widget tests
 | `/dashboard/listings` | My listings across modules: module chips, status filter, search, view, edit (in app for accommodation and marketplace), Mark Sold/Filled, Deactivate, Delete | `GET /v1/users/me/listings`, `PATCH`/`DELETE /v1/accommodation/:id`, `DELETE /v1/events/:id` |
 | `/dashboard/accommodation/new`, `/dashboard/accommodation/:id/edit` | Post or edit accommodation: the website's 6 steps, postcode lookup (postcodes.io), up to 10 photos | `POST /v1/upload/document`, `POST`/`PATCH /v1/accommodation` |
 | `/dashboard/marketplace/new`, `/dashboard/marketplace/:id/edit` | Post or edit a marketplace item: category and subcategory, price in £ (sent in pence), up to 8 photos | `POST /v1/upload/document`, `POST`/`PATCH /v1/marketplace` |
+| Site settings (admin) | Modules an admin switches off disappear from tabs, Explore, the dashboard and the post sheet, and their links show "This service isn't available right now"; maintenance mode shows the website's notice to everyone but admins. Refreshed at launch and when the app returns to the foreground | `GET /v1/settings/public` |
 | `/dashboard/saved` | Saved items grouped by type, type chips, open, remove | `GET`/`POST /v1/users/me/saved` |
 | `/blog`, `/blog/category/:slug` | Articles newest first, category chips, search, load more | `GET /v1/blogs/public`, `GET /v1/blogs/public/categories` |
 | `/blog/:slug` | Article: sections rendered natively from sanitised HTML (no WebView), FAQs, recent posts, share | `GET /v1/blogs/public/:slug` |

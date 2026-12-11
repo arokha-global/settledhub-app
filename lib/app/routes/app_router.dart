@@ -31,6 +31,9 @@ import '../../features/blog/presentation/pages/blog_list_page.dart';
 import '../../features/blog/presentation/pages/blog_post_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
 import '../../features/my_listings/presentation/pages/my_listings_page.dart';
+import '../../features/platform_settings/data/public_settings.dart';
+import '../../features/platform_settings/presentation/availability_pages.dart';
+import '../../features/platform_settings/presentation/public_settings_cubit.dart';
 import '../../features/post_listing/presentation/pages/accommodation_form_page.dart';
 import '../../features/post_listing/presentation/pages/marketplace_form_page.dart';
 import '../../features/saved/presentation/pages/saved_page.dart';
@@ -64,16 +67,26 @@ GoRoute _page(String path, Widget Function(GoRouterState s) build) => GoRoute(
 
 /// Re-runs the router's redirect whenever the auth state changes.
 class _AuthRefresh extends ChangeNotifier {
-  _AuthRefresh(Stream<AuthState> stream) {
-    _sub = stream.listen((_) => notifyListeners());
+  _AuthRefresh(List<Stream<Object?>> streams) {
+    _subs = [for (final s in streams) s.listen((_) => notifyListeners())];
   }
-  late final StreamSubscription<AuthState> _sub;
+  late final List<StreamSubscription<Object?>> _subs;
 
   @override
   void dispose() {
-    _sub.cancel();
+    for (final s in _subs) {
+      s.cancel();
+    }
     super.dispose();
   }
+}
+
+/// Where a request for a switched-off module goes: the website sends its
+/// hidden job portal home and shows a "not available" notice for the rest.
+String? moduleRedirect(PublicSettings settings, Uri uri) {
+  final module = PlatformModule.forPath(uri.path);
+  if (module == null || settings.isEnabled(module)) return null;
+  return kHiddenModules.contains(module) ? RouteNames.accommodation : RouteNames.unavailable;
 }
 
 /// Decides where a request for [path] should go given the auth [state].
@@ -95,15 +108,16 @@ String? authRedirect(AuthState state, Uri uri) {
 }
 
 /// Built once per app (in App's state) so it is not recreated on rebuilds.
-GoRouter createRouter(AuthBloc auth) => GoRouter(
+GoRouter createRouter(AuthBloc auth, PublicSettingsCubit settings) => GoRouter(
       navigatorKey: rootNavigatorKey,
       initialLocation: RouteNames.splash,
-      refreshListenable: _AuthRefresh(auth.stream),
-      redirect: (context, state) => authRedirect(auth.state, state.uri),
+      refreshListenable: _AuthRefresh([auth.stream, settings.stream]),
+      redirect: (context, state) => moduleRedirect(settings.state, state.uri) ?? authRedirect(auth.state, state.uri),
       errorBuilder: (context, state) => WebFallbackPage(path: state.uri.path),
       routes: [
         // ----- Auth -----------------------------------------------------------
         GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashPage()),
+        GoRoute(path: RouteNames.unavailable, builder: (_, _) => const ModuleUnavailablePage()),
         GoRoute(
           path: RouteNames.webFallback,
           builder: (_, s) => WebFallbackPage(path: s.uri.queryParameters['path'] ?? '/'),

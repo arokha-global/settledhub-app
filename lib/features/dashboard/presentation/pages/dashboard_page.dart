@@ -11,6 +11,8 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../explore/presentation/pages/explore_page.dart';
 import '../../data/models/dashboard_models.dart';
 import '../cubit/dashboard_cubit.dart';
+import '../../../platform_settings/data/public_settings.dart';
+import '../../../platform_settings/presentation/public_settings_cubit.dart';
 import '../widgets/listing_status_badge.dart';
 import '../widgets/notification_bell.dart';
 
@@ -183,13 +185,17 @@ class _QuickActions extends StatelessWidget {
         ),
       ),
     );
+    final on = context.platformSettings.isEnabled;
     return Row(
       children: [
-        action(Icons.home_work_outlined, 'Find a place', () => context.go(RouteNames.accommodation)),
+        if (on(PlatformModule.accommodation))
+          action(Icons.home_work_outlined, 'Find a place', () => context.go(RouteNames.accommodation)),
         action(Icons.chat_bubble_outline, 'Messages', () => context.push(RouteNames.messages)),
-        action(Icons.work_outline, 'Find a job', () => context.go(RouteNames.jobs)),
-        action(Icons.storefront_outlined, 'Buy & sell', () => context.go(RouteNames.marketplace)),
-      ],
+        if (on(PlatformModule.jobs)) action(Icons.work_outline, 'Find a job', () => context.go(RouteNames.jobs)),
+        if (on(PlatformModule.marketplace))
+          action(Icons.storefront_outlined, 'Buy & sell', () => context.go(RouteNames.marketplace)),
+        if (on(PlatformModule.events)) action(Icons.event_outlined, 'Events', () => context.push(RouteNames.events)),
+      ].take(4).toList(),
     );
   }
 }

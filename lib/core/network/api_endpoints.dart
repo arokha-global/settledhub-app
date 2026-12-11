@@ -13,6 +13,8 @@ class ApiEndpoints {
   static const String forgotPassword = '/auth/forgot-password';
   static const String resendVerifyEmail = '/auth/verify-email/resend';
 
+  static const String publicSettings = '/v1/settings/public';
+
   // ----- Current user -------------------------------------------------------
   static const String me = '/v1/users/me';
   static const String myListings = '/v1/users/me/listings';

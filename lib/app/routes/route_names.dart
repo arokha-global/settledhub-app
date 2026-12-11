@@ -36,6 +36,8 @@ class RouteNames {
   static const String storeClaim = '/local-stores/:slug/claim/:code';
   static const String carRentals = '/car-rentals';
   static const String carDetail = '/car-rentals/:id';
+  static const String airportPickup = '/airport-pickup';
+  static const String airportPickupRequest = '/airport-pickup/request';
 
   static String accommodationDetailPath(String id) => '/accommodation/$id';
   static String jobDetailPath(String id) => '/jobs/$id';

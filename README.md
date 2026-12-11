@@ -71,13 +71,15 @@ test/                      logic, bloc and widget tests
 | `/local-stores/:slug` | Address, directions (Google Maps), call / email / website, promo codes with copy, save, share | `GET /v1/local-stores/:slug` |
 | `/car-rentals` | Rent / Sell / Both, search, city, transmission, fuel, seats, sort; daily price (rent) or price, year, mileage, MOT (sell) | `GET /v1/car-rentals` |
 | `/car-rentals/:id` | Photos, price and deposit, vehicle information, seller call / email, safety tips, save, share | `GET /v1/car-rentals/:id` |
+| `/airport-pickup` | Intro, how it works, before-you-submit notes, shared transport links (sign-in only, like the website) | none |
+| `/airport-pickup/request` | Request a driver: same fields, options, validation and messages; postcode fills the city (postcodes.io) | `POST /v1/airport-pickup/requests` |
 | `/local-stores/:slug/claim/:code` | Claim QR (same URL as the website's QR), claim-card download on the website | same |
 
 Tabs: Stays · Jobs · Market · Dashboard · Profile. Messages and notifications open
 from the dashboard's app bar. The other services open from **Explore** (compass icon
 on the Stays and Dashboard app bars) so the bottom bar stays at five tabs.
 
-Not migrated yet: advisory, loans, airport pickup,
+Not migrated yet: advisory, loans,
 blog, posting listings, Google sign-in, admin.
 
 Notes from the migration:
@@ -101,6 +103,10 @@ Notes from the migration:
   listing of the other type; the app only offers price / year / mileage / MOT
   filters in Rent or Sell mode. Like the website, buyers contact the seller by phone
   or email; `POST /v1/car-rentals/:id/enquiry` exists but nothing on the website uses it.
+- Airport pickup: the website puts every `/airport-pickup` page behind sign-in and
+  so does the app, although `POST /v1/airport-pickup/requests` also accepts guests.
+  `maxBudget` is sent in pounds (the backend stores pence). "View my requests" opens
+  the website's `/dashboard/bookings` until the app has a bookings screen.
 - Job CVs must be PDF, Word, Markdown or an image, up to 5 MB. The app sets the
   file's MIME type explicitly because the backend checks it.
 

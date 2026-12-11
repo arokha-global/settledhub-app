@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/accommodation/data/models/accommodation_model.dart';
 import '../../features/accommodation/presentation/pages/accommodation_detail_page.dart';
 import '../../features/accommodation/presentation/pages/accommodation_list_page.dart';
+import '../../features/airport_pickup/presentation/pages/airport_pickup_page.dart';
+import '../../features/airport_pickup/presentation/pages/pickup_request_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -189,6 +191,8 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
         ),
         _page(RouteNames.localStores, (_) => const LocalStoresPage()),
         _page(RouteNames.carRentals, (_) => const CarRentalsPage()),
+        _page(RouteNames.airportPickup, (_) => const AirportPickupPage()),
+        _page(RouteNames.airportPickupRequest, (_) => const PickupRequestPage()),
         _page(
           RouteNames.carDetail,
           (s) => CarDetailPage(

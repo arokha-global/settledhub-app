@@ -27,6 +27,12 @@ const List<ExploreModule> kExploreModules = [
     Icons.directions_car_outlined,
     RouteNames.carRentals,
   ),
+  ExploreModule(
+    'Airport Pickup',
+    'Request a driver for your arrival in the UK',
+    Icons.flight_land,
+    RouteNames.airportPickup,
+  ),
 ];
 
 /// Explore hub (opened from the Stays tab and the dashboard). Public.

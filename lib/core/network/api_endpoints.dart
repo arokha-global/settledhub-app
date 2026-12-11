@@ -43,6 +43,9 @@ class ApiEndpoints {
   static const String carRentals = '/v1/car-rentals';
   static String carRentalById(String id) => '/v1/car-rentals/$id';
 
+  // ----- Airport pickup (guests accepted by the API; the website requires sign-in)
+  static const String airportPickupRequests = '/v1/airport-pickup/requests';
+
   // ----- Notifications -----------------------------------------------------
   static const String notifications = '/v1/notifications';
   static const String notificationsReadAll = '/v1/notifications/read-all';

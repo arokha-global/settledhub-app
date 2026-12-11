@@ -75,6 +75,8 @@ test/                      logic, bloc and widget tests
 | `/airport-pickup/request` | Request a driver: same fields, options, validation and messages; postcode fills the city (postcodes.io) | `POST /v1/airport-pickup/requests` |
 | `/advisory` | Adviser directory: Legal / Financial / Immigration / Career tabs, language, mode, city and max-rate filters, search | `GET /v1/advisers` |
 | `/advisory/:id` | Adviser profile, contact (email, phone), related advisers, share, open on website | `GET /v1/advisers/:id` |
+| `/blog`, `/blog/category/:slug` | Articles newest first, category chips, search, load more | `GET /v1/blogs/public`, `GET /v1/blogs/public/categories` |
+| `/blog/:slug` | Article: sections rendered natively from sanitised HTML (no WebView), FAQs, recent posts, share | `GET /v1/blogs/public/:slug` |
 | `/loans` | Financial resources hub (category cards) | `GET /v1/financial-resources/categories` |
 | `/loans/:guide` | Six guides with the website's text (bank accounts, credit score, credit cards, emergency support, tax, discounts); "Request Financial Support Guidance" form | `POST /v1/financial-resources/advisor-requests` |
 | `/local-stores/:slug/claim/:code` | Claim QR (same URL as the website's QR), claim-card download on the website | same |
@@ -84,7 +86,7 @@ from the dashboard's app bar. The other services open from **Explore** (compass 
 on the Stays and Dashboard app bars) so the bottom bar stays at five tabs.
 
 Not migrated yet: loans budget planner, scholarships and articles (open on the website),
-blog, posting listings, Google sign-in, admin.
+posting listings, Google sign-in, admin.
 
 Notes from the migration:
 - Marketplace prices are stored in **pence** (the website divides by 100); rent and
@@ -107,6 +109,10 @@ Notes from the migration:
   listing of the other type; the app only offers price / year / mileage / MOT
   filters in Rent or Sell mode. Like the website, buyers contact the seller by phone
   or email; `POST /v1/car-rentals/:id/enquiry` exists but nothing on the website uses it.
+- Blog: section content is HTML from the admin editor. `SafeHtml` keeps text, headings,
+  lists, quotes, code, images (http/https) and links (http/https/mailto/tel and site
+  paths) and drops everything else, including scripts, styles, iframes and forms.
+  Opening an article counts a view on the backend, as on the website.
 - Advisory: `GET /v1/advisers` returns every active adviser unpaged, so the app (like
   the website) filters on the device. Advisers are not a saved-item type. The website's
   "Connect"/booking dialog sends nothing to the backend, so the app shows the adviser's

@@ -45,6 +45,7 @@ const List<ExploreModule> kExploreModules = [
     Icons.account_balance_outlined,
     RouteNames.loans,
   ),
+  ExploreModule('Blog', 'Tips and guides for settling in the UK', Icons.article_outlined, RouteNames.blog),
 ];
 
 /// Explore hub (opened from the Stays tab and the dashboard). Public.

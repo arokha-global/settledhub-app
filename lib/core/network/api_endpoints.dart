@@ -43,6 +43,11 @@ class ApiEndpoints {
   static const String carRentals = '/v1/car-rentals';
   static String carRentalById(String id) => '/v1/car-rentals/$id';
 
+  // ----- Blog
+  static const String blogs = '/v1/blogs/public';
+  static const String blogCategories = '/v1/blogs/public/categories';
+  static String blogBySlug(String slug) => '/v1/blogs/public/${Uri.encodeComponent(slug)}';
+
   // ----- Advisory and financial resources (/loans on the website)
   static const String advisers = '/v1/advisers';
   static String adviserById(String id) => '/v1/advisers/${Uri.encodeComponent(id)}';

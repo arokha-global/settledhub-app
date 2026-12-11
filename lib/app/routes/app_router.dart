@@ -26,6 +26,9 @@ import '../../features/car_rentals/presentation/pages/car_rentals_page.dart';
 import '../../features/events/data/models/event_model.dart';
 import '../../features/events/presentation/pages/event_detail_page.dart';
 import '../../features/events/presentation/pages/events_list_page.dart';
+import '../../features/blog/data/models/blog_post.dart';
+import '../../features/blog/presentation/pages/blog_list_page.dart';
+import '../../features/blog/presentation/pages/blog_post_page.dart';
 import '../../features/explore/presentation/pages/explore_page.dart';
 import '../../features/financial_resources/presentation/pages/financial_guide_page.dart';
 import '../../features/financial_resources/presentation/pages/financial_resources_page.dart';
@@ -212,6 +215,15 @@ GoRouter createRouter(AuthBloc auth) => GoRouter(
           ),
         ),
         _page(RouteNames.loans, (_) => const FinancialResourcesPage()),
+        _page(RouteNames.blog, (_) => const BlogListPage()),
+        _page(RouteNames.blogCategory, (s) => BlogListPage(categorySlug: s.pathParameters['slug'])),
+        _page(
+          RouteNames.blogPost,
+          (s) => BlogPostPage(
+            slug: s.pathParameters['slug']!,
+            preview: s.extra is BlogPost ? s.extra! as BlogPost : null,
+          ),
+        ),
         _page(RouteNames.loansGuide, (s) => FinancialGuidePage(path: s.pathParameters['guide']!)),
         _page(
           RouteNames.carDetail,

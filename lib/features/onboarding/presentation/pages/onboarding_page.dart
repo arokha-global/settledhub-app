@@ -12,8 +12,8 @@ import '../../../platform_settings/presentation/public_settings_cubit.dart';
 import '../../data/onboarding_models.dart';
 import '../cubit/onboarding_cubit.dart';
 
-/// First-login wizard (website: /dashboard/onboarding): study, arrival,
-/// interests, then an editable summary. `?step=` opens one step to edit.
+/// First-login wizard (website: /dashboard/onboarding), one question per page:
+/// university, city, arrival, interests, then an editable summary. `?step=` opens one step to edit.
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key, this.startAt, this.cubit});
 
@@ -91,7 +91,7 @@ class _Wizard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(color: c.primaryLight, borderRadius: BorderRadius.circular(12)),
             child: Text(
-              'Welcome to SettledHub! Answer three quick questions and we will tailor your dashboard.',
+              'Welcome to SettledHub! Answer a few quick questions and we will tailor your dashboard.',
               style: theme.textTheme.bodyMedium?.copyWith(color: c.textPrimary),
             ),
           ),
@@ -102,7 +102,8 @@ class _Wizard extends StatelessWidget {
         Text(step.hint, style: theme.textTheme.bodyMedium?.copyWith(color: c.textTertiary)),
         const SizedBox(height: 20),
         switch (step) {
-          OnboardingStep.study => _StudyStep(state: state),
+          OnboardingStep.university => _UniversityStep(state: state),
+          OnboardingStep.city => _CityStep(state: state),
           OnboardingStep.arrival => _ArrivalStep(state: state),
           OnboardingStep.interests => _InterestsStep(state: state),
           OnboardingStep.review => _ReviewStep(state: state),
@@ -235,13 +236,13 @@ class _SuggestField extends StatelessWidget {
   }
 }
 
-class _StudyStep extends StatelessWidget {
-  const _StudyStep({required this.state});
+class _UniversityStep extends StatelessWidget {
+  const _UniversityStep({required this.state});
   final OnboardingState state;
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<OnboardingCubit>();
+    final error = state.errors[OnboardingField.university];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -251,21 +252,35 @@ class _StudyStep extends StatelessWidget {
           initial: state.values.university,
           options: kUniversityOptions,
           maxLength: kUniversityMax,
-          onChanged: cubit.setUniversity,
-          error: state.errors[OnboardingField.university],
+          onChanged: context.read<OnboardingCubit>().setUniversity,
+          error: error,
         ),
-        _ErrorText(state.errors[OnboardingField.university]),
-        const SizedBox(height: 20),
+        _ErrorText(error),
+      ],
+    );
+  }
+}
+
+class _CityStep extends StatelessWidget {
+  const _CityStep({required this.state});
+  final OnboardingState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final error = state.errors[OnboardingField.city];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         const _FieldLabel('City'),
         _SuggestField(
           fieldKey: 'city',
           initial: state.values.city,
           options: kCityOptions,
           maxLength: kCityMax,
-          onChanged: cubit.setCity,
-          error: state.errors[OnboardingField.city],
+          onChanged: context.read<OnboardingCubit>().setCity,
+          error: error,
         ),
-        _ErrorText(state.errors[OnboardingField.city]),
+        _ErrorText(error),
       ],
     );
   }
@@ -365,8 +380,8 @@ class _ReviewStep extends StatelessWidget {
     final cubit = context.read<OnboardingCubit>();
     final v = state.values;
     final rows = [
-      (OnboardingStep.study, 'University', v.university.trim()),
-      (OnboardingStep.study, 'City', v.city.trim()),
+      (OnboardingStep.university, 'University', v.university.trim()),
+      (OnboardingStep.city, 'City', v.city.trim()),
       (
         OnboardingStep.arrival,
         'Arrival date',
@@ -391,7 +406,9 @@ class _ReviewStep extends StatelessWidget {
               ),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: value.isEmpty
+                child: value.isEmpty && step == OnboardingStep.arrival
+                    ? Text('Not set', style: TextStyle(color: context.colors.textTertiary))
+                    : value.isEmpty
                     ? Text('Missing', style: TextStyle(color: context.colors.error))
                     : Text(value, style: Theme.of(context).textTheme.bodyLarge),
               ),
@@ -436,7 +453,7 @@ class _Actions extends StatelessWidget {
                 child: Text(state.saving == SaveMode.skip ? 'Saving…' : 'Skip for now'),
               ),
             const Spacer(),
-            if (state.step != OnboardingStep.study) ...[
+            if (state.step != OnboardingStep.university) ...[
               IconButton(tooltip: 'Back', onPressed: busy ? null : cubit.back, icon: const Icon(Icons.arrow_back)),
               const SizedBox(width: 4),
             ],

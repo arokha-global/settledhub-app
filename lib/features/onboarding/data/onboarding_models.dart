@@ -82,6 +82,14 @@ const Map<String, List<String>> kCityUniversities = {
 final List<String> kUniversityOptions = (kCityUniversities.values.expand((u) => u).toSet().toList()..sort());
 final List<String> kCityOptions = kCityUniversities.keys.toList();
 
+String? cityForUniversity(String university) {
+  final u = university.trim().toLowerCase();
+  for (final e in kCityUniversities.entries) {
+    if (e.value.any((name) => name.toLowerCase() == u)) return e.key;
+  }
+  return null;
+}
+
 /// The onboarding fields of GET /v1/users/me.
 class OnboardingProfile extends Equatable {
   const OnboardingProfile({this.university, this.city, this.arrivalDate, this.interests = const [], this.completedAt});
@@ -107,8 +115,13 @@ class OnboardingProfile extends Equatable {
 }
 
 enum OnboardingStep {
-  study('Study', 'Where are you studying?', 'We use this to show housing, events and stores near you.'),
-  arrival('Arrival', 'When do you arrive in the UK?', 'Already in the UK? Choose the day you arrived.'),
+  university('University', 'Where are you studying?', 'We use this to show housing and events near your campus.'),
+  city('City', 'Which city will you live in?', 'We will show listings and local stores there first.'),
+  arrival(
+    'Arrival',
+    'When do you arrive in the UK?',
+    'Optional. Already in the UK? Choose the day you arrived.',
+  ),
   interests('Interests', 'What do you need help with?', 'Pick as many as you like. We will suggest these first.'),
   review(
     'Summary',
@@ -121,7 +134,13 @@ enum OnboardingStep {
   final String title;
   final String hint;
 
-  static OnboardingStep? fromQuery(String? v) => const {'study': study, 'arrival': arrival, 'interests': interests}[v];
+  static OnboardingStep? fromQuery(String? v) => const {
+    'study': university,
+    'university': university,
+    'city': city,
+    'arrival': arrival,
+    'interests': interests,
+  }[v];
 }
 
 enum OnboardingField { university, city, arrivalDate, interests }
@@ -175,7 +194,7 @@ class OnboardingValues extends Equatable {
         return null;
       case OnboardingField.arrivalDate:
         final d = arrivalDate;
-        if (d == null) return 'Choose your arrival date.';
+        if (d == null) return null;
         if (d.isBefore(earliestArrival(today))) return 'Choose a date within the last $_arrivalYearsBack years.';
         if (d.isAfter(latestArrival(today))) return 'Choose a date within the next $_arrivalYearsAhead years.';
         return null;
@@ -185,7 +204,8 @@ class OnboardingValues extends Equatable {
   }
 
   static const Map<OnboardingStep, List<OnboardingField>> stepFields = {
-    OnboardingStep.study: [OnboardingField.university, OnboardingField.city],
+    OnboardingStep.university: [OnboardingField.university],
+    OnboardingStep.city: [OnboardingField.city],
     OnboardingStep.arrival: [OnboardingField.arrivalDate],
     OnboardingStep.interests: [OnboardingField.interests],
     OnboardingStep.review: OnboardingField.values,
@@ -196,7 +216,7 @@ class OnboardingValues extends Equatable {
   };
 
   OnboardingStep? firstInvalidStep(DateTime today) {
-    for (final s in [OnboardingStep.study, OnboardingStep.arrival, OnboardingStep.interests]) {
+    for (final s in [OnboardingStep.university, OnboardingStep.city, OnboardingStep.arrival, OnboardingStep.interests]) {
       if (errorsFor(s, today).isNotEmpty) return s;
     }
     return null;
@@ -206,7 +226,7 @@ class OnboardingValues extends Equatable {
   Map<String, dynamic> toPayload(DateTime today, {required bool completed}) => {
     if (errorFor(OnboardingField.university, today) == null) 'university': university.trim(),
     if (errorFor(OnboardingField.city, today) == null) 'city': city.trim(),
-    if (errorFor(OnboardingField.arrivalDate, today) == null)
+    if (arrivalDate != null && errorFor(OnboardingField.arrivalDate, today) == null)
       'arrivalDate': '${arrivalDate!.toIso8601String().substring(0, 10)}T12:00:00.000Z',
     if (errorFor(OnboardingField.interests, today) == null) 'interests': [for (final i in interests) i.key],
     if (completed) 'completed': true,

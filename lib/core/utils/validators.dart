@@ -13,15 +13,6 @@ class Validators {
     return null;
   }
 
-  static String? password(String? v) {
-    final s = v ?? '';
-    if (s.isEmpty) return 'Enter your password';
-    if (s.length < AppConfig.minPasswordLength) {
-      return 'Password must be at least ${AppConfig.minPasswordLength} characters';
-    }
-    return null;
-  }
-
   static String? name(String? v) {
     final s = v?.trim() ?? '';
     if (s.length < 2) return 'Name must be at least 2 characters';

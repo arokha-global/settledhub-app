@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/entities/user_entity.dart';
+
 sealed class AuthEvent extends Equatable {
   const AuthEvent();
 
@@ -12,34 +14,18 @@ final class AuthCheckRequested extends AuthEvent {
   const AuthCheckRequested();
 }
 
-final class AuthLoginRequested extends AuthEvent {
-  const AuthLoginRequested({required this.email, required this.password});
-  final String email;
-  final String password;
+/// The code flow (or sign-up) finished and stored a session for [user].
+final class AuthSignedIn extends AuthEvent {
+  const AuthSignedIn(this.user);
+  final UserEntity user;
 
   @override
-  List<Object?> get props => [email, password];
+  List<Object?> get props => [user];
 }
 
-/// "Continue with Google" on the sign-in or sign-up page.
+/// "Continue with Google" on the sign-in page.
 final class AuthGoogleSignInRequested extends AuthEvent {
   const AuthGoogleSignInRequested();
-}
-
-final class AuthRegisterRequested extends AuthEvent {
-  const AuthRegisterRequested({
-    required this.name,
-    required this.email,
-    required this.password,
-    this.university,
-  });
-  final String name;
-  final String email;
-  final String password;
-  final String? university;
-
-  @override
-  List<Object?> get props => [name, email, password, university];
 }
 
 final class AuthLogoutRequested extends AuthEvent {

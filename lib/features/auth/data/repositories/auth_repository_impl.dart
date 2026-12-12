@@ -4,6 +4,7 @@ import '../../../../core/storage/secure_storage.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
+import '../models/login_code_models.dart';
 import '../models/user_model.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -15,8 +16,18 @@ class AuthRepositoryImpl implements AuthRepository {
   final SecureStorage _storage;
 
   @override
-  Future<UserEntity> login({required String email, required String password}) async =>
-      _persist(await _remote.login(email: email, password: password));
+  Future<LoginCodeChallenge> requestLoginCode({required String identifier, String? countryCode}) =>
+      _remote.requestLoginCode(identifier: identifier, countryCode: countryCode);
+
+  @override
+  Future<LoginCodeResult> verifyLoginCode({required String requestId, required String code}) async {
+    final res = await _remote.verifyLoginCode(requestId: requestId, code: code);
+    if (res.signup != null) return LoginCodeResult.newAccount(res.signup!);
+    return LoginCodeResult.signedIn(await _persist(res.tokens!));
+  }
+
+  @override
+  Future<UserEntity> completeSignup(SignupDetails details) async => _persist(await _remote.completeSignup(details));
 
   @override
   Future<UserEntity> googleSignIn({required String idToken}) async => _persist(await _remote.googleSignIn(idToken));
@@ -32,21 +43,6 @@ class AuthRepositoryImpl implements AuthRepository {
       rethrow;
     }
   }
-
-  @override
-  Future<String> register({
-    required String name,
-    required String email,
-    required String password,
-    String? university,
-  }) =>
-      _remote.register(name: name, email: email, password: password, university: university);
-
-  @override
-  Future<void> resendVerification({required String email}) => _remote.resendVerification(email);
-
-  @override
-  Future<void> forgotPassword({required String email}) => _remote.forgotPassword(email);
 
   @override
   Future<UserEntity?> restoreSession() async {

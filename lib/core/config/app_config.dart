@@ -10,8 +10,6 @@ class AppConfig {
   static const String privacyUrl = '$websiteUrl/privacy';
   static const String contactUrl = '$websiteUrl/contact';
 
-  /// Backend rule (SignupDto / CredentialsDto).
-  static const int minPasswordLength = 8;
   static const int maxNameLength = 100;
   static const int maxBioLength = 500;
 

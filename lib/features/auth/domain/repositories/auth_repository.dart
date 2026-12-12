@@ -1,26 +1,19 @@
+import '../../data/models/login_code_models.dart';
 import '../entities/user_entity.dart';
 
-/// Email + password auth against backend-settledhub (auth.controller.ts).
+/// Passwordless auth against backend-settledhub: a code by email or WhatsApp, or Google.
 abstract class AuthRepository {
-  /// Signs in and stores the session. Throws ApiException with the backend
-  /// message (e.g. "Please verify your email address").
-  Future<UserEntity> login({required String email, required String password});
+  /// Sends a 6-digit code to an email address or (on WhatsApp) a mobile number.
+  Future<LoginCodeChallenge> requestLoginCode({required String identifier, String? countryCode});
+
+  /// Checks the code. Existing accounts are signed in and the session stored.
+  Future<LoginCodeResult> verifyLoginCode({required String requestId, required String code});
+
+  /// Creates the account for a verified new identifier and stores the session.
+  Future<UserEntity> completeSignup(SignupDetails details);
 
   /// Signs in with a Google ID token (POST /auth/google/mobile) and stores the session.
   Future<UserEntity> googleSignIn({required String idToken});
-
-  /// Creates the account; the backend emails a verification link.
-  /// Returns the backend's message.
-  Future<String> register({
-    required String name,
-    required String email,
-    required String password,
-    String? university,
-  });
-
-  Future<void> resendVerification({required String email});
-
-  Future<void> forgotPassword({required String email});
 
   /// The stored account, or null when signed out / the session has expired.
   Future<UserEntity?> restoreSession();

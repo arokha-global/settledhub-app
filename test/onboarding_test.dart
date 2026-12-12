@@ -48,7 +48,7 @@ void main() {
       const empty = OnboardingValues();
       expect(empty.errorFor(OnboardingField.university, _today), 'Enter your university.');
       expect(empty.errorFor(OnboardingField.city, _today), 'Enter the city you will live in.');
-      expect(empty.errorFor(OnboardingField.arrivalDate, _today), 'Choose your arrival date.');
+      expect(empty.errorFor(OnboardingField.arrivalDate, _today), isNull, reason: 'arrival date is optional');
       expect(empty.errorFor(OnboardingField.interests, _today), 'Pick at least one thing you need help with.');
       expect(
         OnboardingValues(arrivalDate: DateTime(2021, 12, 11)).errorFor(OnboardingField.arrivalDate, _today),
@@ -81,25 +81,48 @@ void main() {
   });
 
   group('OnboardingCubit', () {
-    test('Next stops on errors, then walks the steps', () async {
+    test('one question per step: Next stops on errors, then walks the steps', () async {
       final c = _cubit(repo);
       await c.load();
       c.next();
-      expect(c.state.step, OnboardingStep.study);
-      expect(c.state.errors.keys, {OnboardingField.university, OnboardingField.city});
+      expect(c.state.step, OnboardingStep.university);
+      expect(c.state.errors.keys, {OnboardingField.university});
 
-      c.setUniversity('Aston University');
+      c.setUniversity('Some Other University');
+      expect(c.state.errors, isEmpty);
+      c.next();
+      expect(c.state.step, OnboardingStep.city);
+      expect(c.state.values.city, isEmpty);
+      c.next();
       expect(c.state.errors.keys, {OnboardingField.city});
       c.setCity('Birmingham');
       c.next();
       expect(c.state.step, OnboardingStep.arrival);
-      c.setArrival(DateTime(2027, 1, 5, 18));
       c.next();
+      expect(c.state.step, OnboardingStep.interests, reason: 'arrival date can be skipped');
       c.toggleInterest(UserInterest.marketplace);
       c.next();
       expect(c.state.step, OnboardingStep.review);
       c.back();
       expect(c.state.step, OnboardingStep.interests);
+    });
+
+    test('a known university fills in its city', () async {
+      final c = _cubit(repo);
+      await c.load();
+      c.setUniversity('aston university');
+      c.next();
+      expect(c.state.step, OnboardingStep.city);
+      expect(c.state.values.city, 'Birmingham');
+      c.setCity('Coventry');
+      c.back();
+      c.next();
+      expect(c.state.values.city, 'Coventry', reason: 'never overwrites an answer');
+    });
+
+    test('study links still open the university step', () {
+      expect(OnboardingStep.fromQuery('study'), OnboardingStep.university);
+      expect(OnboardingStep.fromQuery('city'), OnboardingStep.city);
     });
 
     test('editing from the summary returns to it', () async {
@@ -110,7 +133,7 @@ void main() {
         ..setCity('Birmingham')
         ..setArrival(DateTime(2027, 1, 5))
         ..toggleInterest(UserInterest.events);
-      c.edit(OnboardingStep.study);
+      c.edit(OnboardingStep.city);
       c.next();
       expect(c.state.step, OnboardingStep.review);
     });
@@ -123,8 +146,8 @@ void main() {
         ..setCity('Birmingham');
       c.edit(OnboardingStep.review);
       await c.finish();
-      expect(c.state.step, OnboardingStep.arrival);
-      expect(c.state.errors.keys, {OnboardingField.arrivalDate});
+      expect(c.state.step, OnboardingStep.interests);
+      expect(c.state.errors.keys, {OnboardingField.interests});
       verifyNever(() => repo.save(any()));
     });
 
@@ -196,7 +219,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Welcome to SettledHub! Answer three quick questions'), findsOneWidget);
+    expect(find.textContaining('Welcome to SettledHub! Answer a few quick questions'), findsOneWidget);
     expect(find.text('What do you need help with?'), findsOneWidget);
     expect(find.text('Accommodation'), findsOneWidget);
     expect(find.text('Money guides'), findsOneWidget);

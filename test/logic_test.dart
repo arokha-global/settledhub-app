@@ -249,8 +249,6 @@ void main() {
     test('validators follow the backend DTO rules', () {
       expect(Validators.email('a@b.co'), isNull);
       expect(Validators.email('nope'), isNotNull);
-      expect(Validators.password('1234567'), isNotNull);
-      expect(Validators.password('12345678'), isNull);
       expect(Validators.name('A'), isNotNull);
     });
 
@@ -258,7 +256,6 @@ void main() {
       expect(Formatters.perWeek(180), '£180/week');
       expect(Formatters.label('PRIVATE_ROOM'), 'Private room');
       expect(Formatters.initials('Asha Rani Patel'), 'AP');
-      expect(AuthBloc.isUnverified('Please verify your email address'), isTrue);
     });
   });
 }

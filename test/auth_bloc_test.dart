@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:settledhub_app/core/network/api_client.dart';
 import 'package:settledhub_app/features/auth/domain/entities/user_entity.dart';
 import 'package:settledhub_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:settledhub_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -35,50 +34,10 @@ void main() {
   );
 
   blocTest<AuthBloc, AuthState>(
-    'login success',
-    build: () {
-      when(() => repo.login(email: 'asha@uni.ac.uk', password: 'password1')).thenAnswer((_) async => user);
-      return AuthBloc(repo);
-    },
-    act: (b) => b.add(const AuthLoginRequested(email: ' asha@uni.ac.uk ', password: 'password1')),
-    expect: () => [const AuthLoading(), const AuthAuthenticated(user)],
-  );
-
-  blocTest<AuthBloc, AuthState>(
-    'unverified email is flagged so the screen can offer a resend',
-    build: () {
-      when(() => repo.login(email: any(named: 'email'), password: any(named: 'password')))
-          .thenThrow(ApiException('Please verify your email address', statusCode: 401));
-      return AuthBloc(repo);
-    },
-    act: (b) => b.add(const AuthLoginRequested(email: 'asha@uni.ac.uk', password: 'password1')),
-    expect: () => [
-      const AuthLoading(),
-      const AuthError('Please verify your email address', needsVerification: true, email: 'asha@uni.ac.uk'),
-    ],
-  );
-
-  blocTest<AuthBloc, AuthState>(
-    'sign-up leads to the verify-email step',
-    build: () {
-      when(() => repo.register(
-            name: 'Asha Patel',
-            email: 'asha@uni.ac.uk',
-            password: 'password1',
-            university: null,
-          )).thenAnswer((_) async => 'Account created. Please verify your email.');
-      return AuthBloc(repo);
-    },
-    act: (b) => b.add(const AuthRegisterRequested(
-      name: 'Asha Patel',
-      email: 'asha@uni.ac.uk',
-      password: 'password1',
-      university: '  ',
-    )),
-    expect: () => [
-      const AuthLoading(),
-      const AuthVerificationSent(email: 'asha@uni.ac.uk', message: 'Account created. Please verify your email.'),
-    ],
+    'a finished code sign-in marks the user signed in',
+    build: () => AuthBloc(repo),
+    act: (b) => b.add(const AuthSignedIn(user)),
+    expect: () => [const AuthAuthenticated(user)],
   );
 
   blocTest<AuthBloc, AuthState>(

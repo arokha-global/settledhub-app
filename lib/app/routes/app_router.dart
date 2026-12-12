@@ -12,11 +12,8 @@ import '../../features/advisory/presentation/pages/advisers_page.dart';
 import '../../features/airport_pickup/presentation/pages/airport_pickup_page.dart';
 import '../../features/airport_pickup/presentation/pages/pickup_request_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
-import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
-import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
-import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/car_rentals/data/models/car_listing.dart';
 import '../../features/car_rentals/presentation/pages/car_detail_page.dart';
@@ -132,16 +129,7 @@ GoRouter createRouter(AuthBloc auth, PublicSettingsCubit settings) => GoRouter(
           path: RouteNames.signIn,
           builder: (_, s) => LoginPage(from: s.uri.queryParameters['from']),
         ),
-        GoRoute(path: RouteNames.signUp, builder: (_, _) => const RegisterPage()),
-        GoRoute(
-          path: RouteNames.verifyEmail,
-          builder: (_, s) => VerifyEmailPage(
-            email: s.extra is AuthVerificationSent
-                ? (s.extra as AuthVerificationSent).email
-                : (s.uri.queryParameters['email'] ?? ''),
-          ),
-        ),
-        _page(RouteNames.forgotPassword, (_) => const ForgotPasswordPage()),
+        GoRoute(path: RouteNames.signUp, redirect: (_, s) => RouteNames.signIn),
 
         // ----- Tabs -----------------------------------------------------------
         StatefulShellRoute.indexedStack(

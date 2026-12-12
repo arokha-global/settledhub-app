@@ -11,7 +11,7 @@ enum SaveMode { finish, skip }
 class OnboardingState extends Equatable {
   const OnboardingState({
     this.status = OnboardingStatus.loading,
-    this.step = OnboardingStep.study,
+    this.step = OnboardingStep.university,
     this.values = const OnboardingValues(),
     this.errors = const {},
     this.fromReview = false,
@@ -85,7 +85,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         OnboardingState(
           status: OnboardingStatus.ready,
           values: OnboardingValues.fromProfile(profile),
-          step: startAt ?? OnboardingStep.study,
+          step: startAt ?? OnboardingStep.university,
           fromReview: startAt != null,
           editing: profile.completed,
         ),
@@ -135,7 +135,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final target = state.fromReview
         ? OnboardingStep.review
         : OnboardingStep.values[(state.step.index + 1).clamp(0, OnboardingStep.review.index)];
-    emit(state.copyWith(step: target, errors: const {}, fromReview: false));
+    final city = state.values.city.trim().isEmpty ? cityForUniversity(state.values.university) : null;
+    emit(
+      state.copyWith(
+        step: target,
+        errors: const {},
+        fromReview: false,
+        values: target == OnboardingStep.city && city != null ? state.values.copyWith(city: city) : null,
+      ),
+    );
   }
 
   void back() => emit(

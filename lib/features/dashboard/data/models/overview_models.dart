@@ -28,7 +28,7 @@ enum ProfileItem {
     'Get listings and local stores where you will live.',
     'City added',
     Icons.place_outlined,
-    '${RouteNames.onboarding}?step=study',
+    '${RouteNames.onboarding}?step=city',
   ),
   arrivalDate(
     'arrival_date',

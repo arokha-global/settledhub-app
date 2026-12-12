@@ -4,14 +4,13 @@ class ApiEndpoints {
   ApiEndpoints._();
 
   // ----- Auth (backend-settledhub/src/auth/auth.controller.ts) ---------------
-  static const String signup = '/auth/signup';
-  static const String login = '/auth/callback/credentials';
+  static const String loginCodeRequest = '/auth/login-code/request';
+  static const String loginCodeVerify = '/auth/login-code/verify';
+  static const String signupComplete = '/auth/signup/complete';
   static const String googleMobile = '/auth/google/mobile';
   static const String signout = '/auth/signout';
   static const String session = '/auth/session';
   static const String csrf = '/auth/csrf';
-  static const String forgotPassword = '/auth/forgot-password';
-  static const String resendVerifyEmail = '/auth/verify-email/resend';
 
   static const String publicSettings = '/v1/settings/public';
 
@@ -90,6 +89,7 @@ class ApiEndpoints {
   static const List<String> csrfExempt = [
     '/auth/signup',
     '/auth/callback/credentials',
+    '/auth/login-code',
     '/auth/signout',
     '/auth/google',
     '/auth/forgot-password',

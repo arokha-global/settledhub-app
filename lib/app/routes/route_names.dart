@@ -5,11 +5,9 @@ class RouteNames {
 
   static const String splash = '/';
 
-  // Auth (website: /signin, /signup, /verify-email, /forgot-password)
+  // Auth: one code-based screen; /signup is kept so old links still open it.
   static const String signIn = '/signin';
   static const String signUp = '/signup';
-  static const String verifyEmail = '/verify-email';
-  static const String forgotPassword = '/forgot-password';
 
   // Tabs
   static const String accommodation = '/accommodation';
@@ -84,9 +82,7 @@ class RouteNames {
       path == webFallback ||
       path == unavailable ||
       path == signIn ||
-      path == signUp ||
-      path == verifyEmail ||
-      path == forgotPassword;
+      path == signUp;
 
   /// Screens anyone can open without an account (like the website's public pages).
   /// Job applications are public too: the backend accepts guest applications.

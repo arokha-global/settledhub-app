@@ -28,6 +28,11 @@ final class AuthGoogleSignInRequested extends AuthEvent {
   const AuthGoogleSignInRequested();
 }
 
+/// The account was deleted and its session cleared (see AuthRepository.deleteAccount).
+final class AuthAccountDeleted extends AuthEvent {
+  const AuthAccountDeleted();
+}
+
 final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }

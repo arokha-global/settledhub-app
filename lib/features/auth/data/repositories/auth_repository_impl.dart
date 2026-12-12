@@ -70,6 +70,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    await _remote.deleteAccount();
+    await _storage.clearSession();
+  }
+
+  @override
   Future<void> logout() async {
     try {
       await _remote.signout();

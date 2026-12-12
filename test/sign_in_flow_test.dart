@@ -175,6 +175,16 @@ void main() {
       });
     }
 
+    test('TOO_MANY_REQUESTS uses the server wait time', () async {
+      when(
+        () => repo.requestLoginCode(identifier: any(named: 'identifier'), countryCode: any(named: 'countryCode')),
+      ).thenThrow(ApiException('wait', statusCode: 429, code: 'TOO_MANY_REQUESTS', retryAfterSeconds: 1500));
+      final c = cubit()..setIdentifier('98765 43210');
+      await c.requestCode();
+      expect(c.state.error, 'Too many codes asked for. Please wait 25 minutes and try again.');
+      expect(c.state.resendAt, now.add(const Duration(seconds: 1500)));
+    });
+
     test('"Use my email" clears the number', () async {
       when(
         () => repo.requestLoginCode(identifier: any(named: 'identifier'), countryCode: any(named: 'countryCode')),

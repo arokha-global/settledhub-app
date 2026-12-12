@@ -194,8 +194,11 @@ class SignInCubit extends Cubit<SignInState> {
       final code = e is ApiException ? e.code : null;
       final status = e is ApiException ? e.statusCode : null;
       if (code == 'TOO_MANY_REQUESTS' || status == 429) {
-        emit(state.copyWith(resendAt: _clock().add(kResendCooldown)));
-        return _fail('Too many codes asked for. Please wait a minute and try again.');
+        final wait = e is ApiException && e.retryAfterSeconds != null
+            ? Duration(seconds: e.retryAfterSeconds!)
+            : kResendCooldown;
+        emit(state.copyWith(resendAt: _clock().add(wait)));
+        return _fail('Too many codes asked for. Please wait ${_waitText(wait)} and try again.');
       }
       switch (code) {
         case 'INVALID_IDENTIFIER':
@@ -378,4 +381,10 @@ class SignInCubit extends Cubit<SignInState> {
   }
 
   static String _generic(Object e) => e is ApiException ? e.message : 'Something went wrong. Please try again.';
+}
+
+String _waitText(Duration wait) {
+  if (wait.inSeconds <= 90) return 'a minute';
+  final minutes = (wait.inSeconds / 60).ceil();
+  return '$minutes minutes';
 }

@@ -19,6 +19,14 @@ class ErrorInterceptor extends Interceptor {
     return data['code'] is String ? data['code'] as String : null;
   }
 
+  static int? retryAfterSeconds(DioException err) {
+    final data = err.response?.data;
+    if (data is! Map) return null;
+    final error = data['error'];
+    final v = error is Map ? error['retryAfterSeconds'] : null;
+    return v is num && v > 0 ? v.ceil() : null;
+  }
+
   static String? backendMessage(DioException err) {
     final data = err.response?.data;
     if (data is! Map) return null;

@@ -6,11 +6,12 @@ import 'interceptors/error_interceptor.dart';
 /// Error thrown by [ApiClient]. [message] is safe to show to the user;
 /// [code] is the backend's error code (e.g. `DUPLICATE_EMAIL`).
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode, this.code});
+  ApiException(this.message, {this.statusCode, this.code, this.retryAfterSeconds});
 
   final String message;
   final int? statusCode;
   final String? code;
+  final int? retryAfterSeconds;
 
   @override
   String toString() => message;
@@ -61,6 +62,7 @@ class ApiClient {
         ErrorInterceptor.userMessage(e),
         statusCode: e.response?.statusCode,
         code: ErrorInterceptor.backendCode(e),
+        retryAfterSeconds: ErrorInterceptor.retryAfterSeconds(e),
       );
 
   Future<dynamic> _run(Future<Response<dynamic>> Function() call) async {

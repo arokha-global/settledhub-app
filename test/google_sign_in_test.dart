@@ -74,6 +74,30 @@ void main() {
     expect: () => [const AuthLoading(), const AuthError('Your Google email is not verified')],
   );
 
+  for (final (code, status, message) in [
+    ('INVALID_GOOGLE_TOKEN', 401, "We couldn't confirm your Google account. Please try again."),
+    (
+      'GOOGLE_EMAIL_UNVERIFIED',
+      401,
+      "Your Google account's email isn't verified yet. Verify it with Google, or sign in with your email instead.",
+    ),
+    ('GOOGLE_NOT_CONFIGURED', 503, "Google sign-in isn't available right now. Please sign in with your email or mobile."),
+    ('GOOGLE_UNREACHABLE', 503, "We couldn't reach Google just now. Please try again in a moment."),
+  ]) {
+    blocTest<AuthBloc, AuthState>(
+      '$code shows a friendly message',
+      build: () {
+        when(() => google.pick()).thenAnswer((_) async => 'id-token');
+        when(
+          () => repo.googleSignIn(idToken: 'id-token'),
+        ).thenThrow(ApiException('backend text', statusCode: status, code: code));
+        return AuthBloc(repo, google);
+      },
+      act: (b) => b.add(const AuthGoogleSignInRequested()),
+      expect: () => [const AuthLoading(), AuthError(message)],
+    );
+  }
+
   testWidgets('the button shows only when enabled and starts the flow', (tester) async {
     await tester.pumpWidget(
       signedOutApp(const Scaffold(body: GoogleSignInSection(dividerText: 'Or sign in with email', loading: false))),

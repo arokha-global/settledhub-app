@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../../../core/session/session_events.dart';
 import '../../data/datasources/google_id_token_source.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -58,9 +59,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       emit(AuthAuthenticated(await _repository.googleSignIn(idToken: idToken)));
     } catch (e) {
-      emit(AuthError(_message(e)));
+      emit(AuthError(googleErrorMessage(e)));
     }
   }
+
+  static String googleErrorMessage(Object e) => switch (e is ApiException ? e.code : null) {
+    'INVALID_GOOGLE_TOKEN' => "We couldn't confirm your Google account. Please try again.",
+    'GOOGLE_EMAIL_UNVERIFIED' =>
+      "Your Google account's email isn't verified yet. Verify it with Google, or sign in with your email instead.",
+    'GOOGLE_NOT_CONFIGURED' => "Google sign-in isn't available right now. Please sign in with your email or mobile.",
+    'GOOGLE_UNREACHABLE' => "We couldn't reach Google just now. Please try again in a moment.",
+    _ => _message(e),
+  };
 
   Future<void> _onLogout(AuthLogoutRequested event, Emitter<AuthState> emit) async {
     emit(const AuthLoading());

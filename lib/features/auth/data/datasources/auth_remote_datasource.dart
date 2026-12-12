@@ -64,4 +64,7 @@ class AuthRemoteDataSource {
   }
 
   Future<void> signout() => _api.post(ApiEndpoints.signout);
+
+  /// DELETE /v1/users/me: removes the account and everything it posted.
+  Future<void> deleteAccount() => _api.delete(ApiEndpoints.me);
 }

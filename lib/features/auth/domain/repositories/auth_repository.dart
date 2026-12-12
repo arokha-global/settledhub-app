@@ -22,4 +22,7 @@ abstract class AuthRepository {
   Future<UserEntity> refreshUser();
 
   Future<void> logout();
+
+  /// Permanently deletes the account and its listings, then clears the stored session.
+  Future<void> deleteAccount();
 }

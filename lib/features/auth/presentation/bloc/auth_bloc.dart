@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/crash_reporting.dart';
 import '../../../../core/session/session_events.dart';
 import '../../data/datasources/google_id_token_source.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -23,6 +24,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSignedIn>((event, emit) => emit(AuthAuthenticated(event.user)));
     on<AuthGoogleSignInRequested>(_onGoogle);
     on<AuthLogoutRequested>(_onLogout);
+    on<AuthAccountDeleted>((_, emit) => emit(const AuthUnauthenticated()));
     on<AuthUserRefreshRequested>(_onRefresh);
     on<AuthSessionExpired>((_, emit) {
       if (state is AuthAuthenticated) emit(const AuthUnauthenticated(sessionExpired: true));
@@ -36,6 +38,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   late final StreamSubscription<void> _expiredSub;
 
   AuthRepository get repository => _repository;
+
+  @override
+  void onChange(Change<AuthState> change) {
+    super.onChange(change);
+    final next = change.nextState;
+    if (next is AuthAuthenticated) {
+      CrashReporting.setUser(next.user.id);
+    } else if (next is AuthUnauthenticated) {
+      CrashReporting.setUser(null);
+    }
+  }
 
   static String _message(Object e) => e.toString().replaceFirst('Exception: ', '');
 

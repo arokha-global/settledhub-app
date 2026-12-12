@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "649985390332",
+    "project_id": "settledhub-517420",
+    "storage_bucket": "settledhub-517420.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:649985390332:android:235f8de34a7001f952c979",
+        "android_client_info": {
+          "package_name": "com.settledhub.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "649985390332-g0kbom3etn7c8leab8e73jpk9qomrrf3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.settledhub.app",
+            "certificate_hash": "f97421c283117570a3338fd5244eade1fab15934"
+          }
+        },
+        {
+          "client_id": "649985390332-3oa5bl6e8aa1agrqfs4cnpqeue2u00bf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHvn6U2AhASSsOdr67lbAjK7El7yvDQTA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "649985390332-3oa5bl6e8aa1agrqfs4cnpqeue2u00bf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

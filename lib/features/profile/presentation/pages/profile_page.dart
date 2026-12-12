@@ -12,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../widgets/delete_account_dialog.dart';
 
 /// Account overview (website: /dashboard/profile + /dashboard/settings).
 class ProfilePage extends StatelessWidget {
@@ -143,6 +144,17 @@ class ProfilePage extends StatelessWidget {
               onPressed: () => _confirmSignOut(context),
               icon: const Icon(Icons.logout),
               label: const Text('Sign out'),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.colors.error),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                if (await showDeleteAccountDialog(context)) {
+                  messenger.showSnackBar(const SnackBar(content: Text('Your account has been deleted.')));
+                }
+              },
+              child: const Text('Delete account'),
             ),
             const SizedBox(height: 16),
             FutureBuilder<PackageInfo>(

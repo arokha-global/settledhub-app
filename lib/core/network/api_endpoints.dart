@@ -24,6 +24,9 @@ class ApiEndpoints {
   static String messageThread(String id) => '/v1/messages/threads/$id';
   static String threadMessages(String id) => '/v1/messages/threads/$id/messages';
   static String threadRead(String id) => '/v1/messages/threads/$id/read';
+  static String threadBlock(String id) => '/v1/messages/threads/$id/block';
+  static String messageReport(String threadId, String messageId) =>
+      '/v1/messages/threads/$threadId/messages/$messageId/report';
   static const String myListings = '/v1/users/me/listings';
   static const String mySaved = '/v1/users/me/saved';
 
@@ -99,8 +102,7 @@ class ApiEndpoints {
     '/health',
   ];
 
-  static bool isCsrfExempt(String path) =>
-      csrfExempt.any((p) => path == p || path.startsWith('$p/'));
+  static bool isCsrfExempt(String path) => csrfExempt.any((p) => path == p || path.startsWith('$p/'));
 
   /// Auth calls never carry the bearer token and never trigger a logout on 401.
   static bool isAuthPath(String path) => path.startsWith('/auth/') && path != session;

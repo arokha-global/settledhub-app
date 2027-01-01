@@ -95,7 +95,9 @@ class _ThreadTile extends StatelessWidget {
     final t = thread;
     final c = context.colors;
     final unread = t.unreadCount > 0;
-    final preview = t.lastMessagePreview.isEmpty
+    final preview = t.blockedByMe
+        ? 'You’ve blocked this person'
+        : t.lastMessagePreview.isEmpty
         ? 'No messages yet'
         : (t.lastMessageMine ? 'You: ${t.lastMessagePreview}' : t.lastMessagePreview);
     return Semantics(

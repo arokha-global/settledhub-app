@@ -72,9 +72,7 @@ class _ThreadPageState extends State<ThreadPage> with WidgetsBindingObserver {
       value: _cubit,
       child: BlocConsumer<ThreadCubit, ThreadState>(
         listenWhen: (a, b) => b.notice != null && a.notice != b.notice,
-        listener: (context, s) => ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(s.notice!))),
+        listener: (context, s) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.notice!))),
         builder: (context, s) {
           final t = s.thread;
           return Scaffold(
@@ -84,21 +82,13 @@ class _ThreadPageState extends State<ThreadPage> with WidgetsBindingObserver {
                   ? const Text('Conversation')
                   : Row(
                       children: [
-                        ParticipantAvatar(
-                          name: t.otherName,
-                          url: t.otherAvatar,
-                          radius: 18,
-                        ),
+                        ParticipantAvatar(name: t.otherName, url: t.otherAvatar, radius: 18),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                t.otherName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                              Text(t.otherName, maxLines: 1, overflow: TextOverflow.ellipsis),
                               Text(
                                 t.subjectTitle,
                                 maxLines: 1,
@@ -112,35 +102,23 @@ class _ThreadPageState extends State<ThreadPage> with WidgetsBindingObserver {
                     ),
               actions: [
                 if (t?.listingPath != null)
-                  TextButton(
-                    onPressed: () => context.push(t!.listingPath!),
-                    child: const Text('View listing'),
-                  ),
+                  TextButton(onPressed: () => context.push(t!.listingPath!), child: const Text('View listing')),
                 if (t != null)
                   PopupMenuButton<bool>(
                     tooltip: 'More options',
-                    onSelected: (block) => block
-                        ? confirmBlock(context, _cubit, t.otherName)
-                        : _cubit.setBlocked(false),
+                    onSelected: (block) =>
+                        block ? confirmBlock(context, _cubit, t.otherName) : _cubit.setBlocked(false),
                     itemBuilder: (_) => [
                       PopupMenuItem(
                         value: !t.blockedByMe,
-                        child: Text(
-                          t.blockedByMe
-                              ? 'Unblock ${t.otherName}'
-                              : 'Block ${t.otherName}',
-                        ),
+                        child: Text(t.blockedByMe ? 'Unblock ${t.otherName}' : 'Block ${t.otherName}'),
                       ),
                     ],
                   ),
               ],
             ),
             body: s.loading
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      semanticsLabel: 'Loading messages',
-                    ),
-                  )
+                ? const Center(child: CircularProgressIndicator(semanticsLabel: 'Loading messages'))
                 : s.error != null
                 ? AppErrorView(message: s.error!, onRetry: _cubit.load)
                 : Column(
@@ -148,10 +126,7 @@ class _ThreadPageState extends State<ThreadPage> with WidgetsBindingObserver {
                       const _SafetyTip(),
                       Expanded(child: _MessageList(state: s)),
                       if (t?.blockedByMe ?? false)
-                        BlockedNotice(
-                          name: t!.otherName,
-                          onUnblock: () => _cubit.setBlocked(false),
-                        )
+                        BlockedNotice(name: t!.otherName, onUnblock: () => _cubit.setBlocked(false))
                       else
                         _Composer(onSend: _cubit.send),
                     ],
@@ -215,8 +190,7 @@ class _MessageList extends StatelessWidget {
       final m = items[i];
       rows.add(_Bubble(message: m));
       final older = i > 0 ? items[i - 1] : null;
-      if (older == null ||
-          formatDayDivider(older.createdAt) != formatDayDivider(m.createdAt)) {
+      if (older == null || formatDayDivider(older.createdAt) != formatDayDivider(m.createdAt)) {
         rows.add(_DayDivider(label: formatDayDivider(m.createdAt)));
       }
     }
@@ -225,20 +199,14 @@ class _MessageList extends StatelessWidget {
         Center(
           child: TextButton(
             onPressed: state.loadingOlder ? null : cubit.loadOlder,
-            child: Text(
-              state.loadingOlder ? 'Loading…' : 'Load older messages',
-            ),
+            child: Text(state.loadingOlder ? 'Loading…' : 'Load older messages'),
           ),
         ),
       );
     }
     return Semantics(
       liveRegion: true,
-      child: ListView(
-        reverse: true,
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        children: rows,
-      ),
+      child: ListView(reverse: true, padding: const EdgeInsets.fromLTRB(12, 12, 12, 8), children: rows),
     );
   }
 }
@@ -253,11 +221,7 @@ class _DayDivider extends StatelessWidget {
     child: Center(
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: context.colors.textTertiary,
-        ),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.colors.textTertiary),
       ),
     ),
   );
@@ -277,23 +241,16 @@ class _Bubble extends StatelessWidget {
     return Align(
       alignment: m.mine ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.78,
-        ),
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Column(
-            crossAxisAlignment: m.mine
-                ? CrossAxisAlignment.end
-                : CrossAxisAlignment.start,
+            crossAxisAlignment: m.mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [
               Opacity(
                 opacity: m.status == SendStatus.sending ? 0.7 : 1,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 9,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                   decoration: BoxDecoration(
                     color: bg,
                     borderRadius: BorderRadius.only(
@@ -303,10 +260,7 @@ class _Bubble extends StatelessWidget {
                       bottomRight: Radius.circular(m.mine ? 4 : 18),
                     ),
                   ),
-                  child: SelectableText(
-                    m.body,
-                    style: TextStyle(color: fg, height: 1.4),
-                  ),
+                  child: SelectableText(m.body, style: TextStyle(color: fg, height: 1.4)),
                 ),
               ),
               const SizedBox(height: 3),
@@ -314,10 +268,7 @@ class _Bubble extends StatelessWidget {
                 SendStatus.sent => Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      formatMessageTime(m.createdAt),
-                      style: TextStyle(fontSize: 11, color: c.textTertiary),
-                    ),
+                    Text(formatMessageTime(m.createdAt), style: TextStyle(fontSize: 11, color: c.textTertiary)),
                     if (!m.mine)
                       TextButton(
                         style: TextButton.styleFrom(
@@ -328,32 +279,19 @@ class _Bubble extends StatelessWidget {
                         onPressed: () => showReportMessageSheet(
                           context,
                           message: m,
-                          onSubmit: (reason, details) =>
-                              cubit.report(m.id, reason, details),
+                          onSubmit: (reason, details) => cubit.report(m.id, reason, details),
                         ),
                         child: const Text('Report'),
                       ),
                   ],
                 ),
-                SendStatus.sending => Text(
-                  'Sending…',
-                  style: TextStyle(fontSize: 11, color: c.textTertiary),
-                ),
+                SendStatus.sending => Text('Sending…', style: TextStyle(fontSize: 11, color: c.textTertiary)),
                 SendStatus.failed => Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'Not sent',
-                      style: TextStyle(fontSize: 11, color: c.error),
-                    ),
-                    TextButton(
-                      onPressed: () => cubit.retry(m.id),
-                      child: const Text('Retry'),
-                    ),
-                    TextButton(
-                      onPressed: () => cubit.discard(m.id),
-                      child: const Text('Discard'),
-                    ),
+                    Text('Not sent', style: TextStyle(fontSize: 11, color: c.error)),
+                    TextButton(onPressed: () => cubit.retry(m.id), child: const Text('Retry')),
+                    TextButton(onPressed: () => cubit.discard(m.id), child: const Text('Discard')),
                   ],
                 ),
               },
@@ -420,19 +358,12 @@ class _ComposerState extends State<_Composer> {
                   hintText: 'Write a message…',
                   counterText: '',
                   errorText: _error,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
               ),
             ),
             const SizedBox(width: 6),
-            IconButton.filled(
-              tooltip: 'Send message',
-              onPressed: _send,
-              icon: const Icon(Icons.send_rounded),
-            ),
+            IconButton.filled(tooltip: 'Send message', onPressed: _send, icon: const Icon(Icons.send_rounded)),
           ],
         ),
       ),

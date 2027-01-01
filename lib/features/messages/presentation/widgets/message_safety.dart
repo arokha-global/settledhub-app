@@ -6,11 +6,7 @@ import '../../data/messages_models.dart';
 import '../cubit/messages_cubits.dart';
 
 /// Asks before blocking, then blocks. Unblocking needs no confirmation.
-Future<void> confirmBlock(
-  BuildContext context,
-  ThreadCubit cubit,
-  String name,
-) async {
+Future<void> confirmBlock(BuildContext context, ThreadCubit cubit, String name) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
@@ -20,14 +16,8 @@ Future<void> confirmBlock(
         'We won’t tell them. You can unblock them here at any time.',
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Block'),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Block')),
       ],
     ),
   );
@@ -37,33 +27,22 @@ Future<void> confirmBlock(
 Future<void> showReportMessageSheet(
   BuildContext context, {
   required ChatMessage message,
-  required Future<void> Function(MessageReportReason reason, String details)
-  onSubmit,
+  required Future<void> Function(MessageReportReason reason, String details) onSubmit,
 }) {
   final messenger = ScaffoldMessenger.of(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => ReportMessageSheet(
-      message: message,
-      onSubmit: onSubmit,
-      messenger: messenger,
-    ),
+    builder: (_) => ReportMessageSheet(message: message, onSubmit: onSubmit, messenger: messenger),
   );
 }
 
 class ReportMessageSheet extends StatefulWidget {
-  const ReportMessageSheet({
-    super.key,
-    required this.message,
-    required this.onSubmit,
-    required this.messenger,
-  });
+  const ReportMessageSheet({super.key, required this.message, required this.onSubmit, required this.messenger});
 
   final ChatMessage message;
-  final Future<void> Function(MessageReportReason reason, String details)
-  onSubmit;
+  final Future<void> Function(MessageReportReason reason, String details) onSubmit;
   final ScaffoldMessengerState messenger;
 
   @override
@@ -92,11 +71,7 @@ class _ReportMessageSheetState extends State<ReportMessageSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Thanks for telling us. Our team will review this message.',
-          ),
-        ),
+        const SnackBar(content: Text('Thanks for telling us. Our team will review this message.')),
       );
     } catch (e) {
       if (!mounted) return;
@@ -104,10 +79,7 @@ class _ReportMessageSheetState extends State<ReportMessageSheet> {
         _sending = false;
         _error = e is ApiException && e.statusCode == 409
             ? 'You have already reported this message.'
-            : sendErrorMessage(
-                e,
-                'We couldn’t send your report. Please try again.',
-              );
+            : sendErrorMessage(e, 'We couldn’t send your report. Please try again.');
       });
     }
   }
@@ -117,12 +89,7 @@ class _ReportMessageSheetState extends State<ReportMessageSheet> {
     final theme = Theme.of(context);
     final c = context.colors;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        0,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -132,34 +99,19 @@ class _ReportMessageSheetState extends State<ReportMessageSheet> {
             const SizedBox(height: 6),
             Text(
               'Our team will see the message and who sent it. We won’t tell them you reported it.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: c.textTertiary,
-              ),
+              style: theme.textTheme.bodyMedium?.copyWith(color: c.textTertiary),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: c.surfaceMuted,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                widget.message.body,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              decoration: BoxDecoration(color: c.surfaceMuted, borderRadius: BorderRadius.circular(12)),
+              child: Text(widget.message.body, maxLines: 3, overflow: TextOverflow.ellipsis),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<MessageReportReason>(
               initialValue: _reason,
-              decoration: const InputDecoration(
-                labelText: 'What’s wrong with it?',
-                hintText: 'Choose one',
-              ),
-              items: [
-                for (final r in MessageReportReason.values)
-                  DropdownMenuItem(value: r, child: Text(r.label)),
-              ],
+              decoration: const InputDecoration(labelText: 'What’s wrong with it?', hintText: 'Choose one'),
+              items: [for (final r in MessageReportReason.values) DropdownMenuItem(value: r, child: Text(r.label))],
               onChanged: (r) => setState(() => _reason = r),
             ),
             const SizedBox(height: 14),
@@ -169,15 +121,9 @@ class _ReportMessageSheetState extends State<ReportMessageSheet> {
               maxLines: 5,
               maxLength: kMaxReportDetails,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'More details (optional)',
-                alignLabelWithHint: true,
-              ),
+              decoration: const InputDecoration(labelText: 'More details (optional)', alignLabelWithHint: true),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: TextStyle(color: c.error)),
-            ],
+            if (_error != null) ...[const SizedBox(height: 8), Text(_error!, style: TextStyle(color: c.error))],
             const SizedBox(height: 8),
             FilledButton(
               onPressed: _reason == null || _sending ? null : _send,

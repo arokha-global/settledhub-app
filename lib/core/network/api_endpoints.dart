@@ -22,8 +22,7 @@ class ApiEndpoints {
   static const String messageThreads = '/v1/messages/threads';
   static const String messagesUnread = '/v1/messages/unread-count';
   static String messageThread(String id) => '/v1/messages/threads/$id';
-  static String threadMessages(String id) =>
-      '/v1/messages/threads/$id/messages';
+  static String threadMessages(String id) => '/v1/messages/threads/$id/messages';
   static String threadRead(String id) => '/v1/messages/threads/$id/read';
   static String threadBlock(String id) => '/v1/messages/threads/$id/block';
   static String messageReport(String threadId, String messageId) =>
@@ -34,8 +33,7 @@ class ApiEndpoints {
   // ----- Accommodation -----------------------------------------------------
   static const String accommodation = '/v1/accommodation';
   static String accommodationById(String id) => '/v1/accommodation/$id';
-  static String accommodationEnquiry(String id) =>
-      '/v1/accommodation/$id/enquiry';
+  static String accommodationEnquiry(String id) => '/v1/accommodation/$id/enquiry';
 
   // ----- Jobs (cursor pagination) ------------------------------------------
   static const String jobs = '/v1/jobs';
@@ -52,8 +50,7 @@ class ApiEndpoints {
 
   // ----- Local stores (opened by slug; page pagination) --------------------
   static const String localStores = '/v1/local-stores';
-  static String localStoreBySlug(String slug) =>
-      '/v1/local-stores/${Uri.encodeComponent(slug)}';
+  static String localStoreBySlug(String slug) => '/v1/local-stores/${Uri.encodeComponent(slug)}';
 
   // ----- Car rentals (page pagination; prices and deposit in pence) --------
   static const String carRentals = '/v1/car-rentals';
@@ -65,17 +62,13 @@ class ApiEndpoints {
   // ----- Blog
   static const String blogs = '/v1/blogs/public';
   static const String blogCategories = '/v1/blogs/public/categories';
-  static String blogBySlug(String slug) =>
-      '/v1/blogs/public/${Uri.encodeComponent(slug)}';
+  static String blogBySlug(String slug) => '/v1/blogs/public/${Uri.encodeComponent(slug)}';
 
   // ----- Advisory and financial resources (/loans on the website)
   static const String advisers = '/v1/advisers';
-  static String adviserById(String id) =>
-      '/v1/advisers/${Uri.encodeComponent(id)}';
-  static const String financialCategories =
-      '/v1/financial-resources/categories';
-  static const String advisorRequests =
-      '/v1/financial-resources/advisor-requests';
+  static String adviserById(String id) => '/v1/advisers/${Uri.encodeComponent(id)}';
+  static const String financialCategories = '/v1/financial-resources/categories';
+  static const String advisorRequests = '/v1/financial-resources/advisor-requests';
 
   // ----- Airport pickup (guests accepted by the API; the website requires sign-in)
   static const String airportPickupRequests = '/v1/airport-pickup/requests';
@@ -89,8 +82,7 @@ class ApiEndpoints {
   static const String partnerDashboard = '/v1/partner/dashboard';
   static const String dashboardOverview = '/v1/dashboard/overview';
   static const String dashboardListings = '/v1/dashboard/listings';
-  static String resubmitListing(String module, String id) =>
-      '/v1/dashboard/listings/$module/$id/resubmit';
+  static String resubmitListing(String module, String id) => '/v1/dashboard/listings/$module/$id/resubmit';
   static const String notificationsReadAll = '/v1/notifications/read-all';
   static const String notificationsUnread = '/v1/notifications/unread-count';
   static const String notificationPrefs = '/v1/notifications/preferences';
@@ -110,10 +102,8 @@ class ApiEndpoints {
     '/health',
   ];
 
-  static bool isCsrfExempt(String path) =>
-      csrfExempt.any((p) => path == p || path.startsWith('$p/'));
+  static bool isCsrfExempt(String path) => csrfExempt.any((p) => path == p || path.startsWith('$p/'));
 
   /// Auth calls never carry the bearer token and never trigger a logout on 401.
-  static bool isAuthPath(String path) =>
-      path.startsWith('/auth/') && path != session;
+  static bool isAuthPath(String path) => path.startsWith('/auth/') && path != session;
 }

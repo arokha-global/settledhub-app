@@ -275,19 +275,14 @@ class ThreadCubit extends Cubit<ThreadState> {
   Future<void> report(String messageId, MessageReportReason reason, String details) =>
       _repo.report(threadId, messageId, reason, details: details);
 
-  /// Blocks or unblocks the other person; the notice says how it went.
+  /// Blocks or unblocks the other person; the screen shows the result, a notice only a failure.
   Future<void> setBlocked(bool blocked) async {
     final t = state.thread;
     if (t == null) return;
     try {
       await _repo.setBlocked(threadId, blocked);
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          thread: (state.thread ?? t).withBlocked(blocked),
-          notice: blocked ? 'You’ve blocked ${t.otherName}.' : 'You’ve unblocked ${t.otherName}.',
-        ),
-      );
+      emit(state.copyWith(thread: (state.thread ?? t).withBlocked(blocked)));
     } catch (e) {
       if (isClosed) return;
       emit(

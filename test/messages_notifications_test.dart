@@ -10,6 +10,7 @@ import 'package:settledhub_app/features/messages/data/messages_models.dart';
 import 'package:settledhub_app/features/messages/data/messages_repository.dart';
 import 'package:settledhub_app/features/messages/presentation/cubit/messages_cubits.dart';
 import 'package:settledhub_app/features/messages/presentation/pages/inbox_page.dart';
+import 'package:settledhub_app/features/messages/presentation/pages/thread_page.dart';
 import 'package:settledhub_app/features/notifications/data/notifications_models.dart';
 import 'package:settledhub_app/features/notifications/data/notifications_repository.dart';
 import 'package:settledhub_app/features/notifications/presentation/notification_links.dart';
@@ -144,6 +145,86 @@ void main() {
       final c = ThreadCubit('gone', repository: repo);
       await c.load();
       expect(c.state.error, 'This conversation is no longer available.');
+    });
+  });
+
+  group('blocking and reporting', () {
+    late _MockMessages repo;
+    setUp(() {
+      repo = _MockMessages();
+      when(() => repo.thread('t1')).thenAnswer((_) async => MessageThread.fromJson(_threadJson()));
+      when(
+        () => repo.messages('t1', before: any(named: 'before')),
+      ).thenAnswer((_) async => MessagesPage([_msg('b', 2, mine: true), _msg('a', 1)], hasMore: false));
+    });
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: ThreadPage(
+            threadId: 't1',
+            cubit: ThreadCubit('t1', repository: repo),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('blocking asks first, hides the composer, and can be undone', (tester) async {
+      when(() => repo.setBlocked('t1', any())).thenAnswer((_) async {});
+      await open(tester);
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Block Priya'));
+      await tester.pumpAndSettle();
+      expect(find.text('Block Priya?'), findsOneWidget);
+      verifyNever(() => repo.setBlocked('t1', any()));
+      await tester.tap(find.widgetWithText(FilledButton, 'Block'));
+      await tester.pumpAndSettle();
+      verify(() => repo.setBlocked('t1', true)).called(1);
+      expect(find.byTooltip('Send message'), findsNothing);
+
+      await tester.tap(find.text('Unblock'));
+      await tester.pumpAndSettle();
+      verify(() => repo.setBlocked('t1', false)).called(1);
+      expect(find.byTooltip('Send message'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a failed block keeps the composer and says so', (tester) async {
+      when(() => repo.setBlocked('t1', true)).thenThrow(Exception('offline'));
+      await open(tester);
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Block Priya'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Block'));
+      await tester.pumpAndSettle();
+      expect(find.text('We couldn’t block this person. Please try again.'), findsOneWidget);
+      expect(find.byTooltip('Send message'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('only received messages can be reported, with a reason', (tester) async {
+      when(
+        () => repo.report('t1', 'a', MessageReportReason.scam, details: any(named: 'details')),
+      ).thenAnswer((_) async {});
+      await open(tester);
+      expect(find.text('Report'), findsOneWidget);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      final send = find.widgetWithText(FilledButton, 'Send report');
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      await tester.tap(find.byType(DropdownButtonFormField<MessageReportReason>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Scam or fraud').last);
+      await tester.pumpAndSettle();
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      verify(() => repo.report('t1', 'a', MessageReportReason.scam, details: '')).called(1);
+      expect(find.text('Thanks for telling us. Our team will review this message.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
     });
   });
 

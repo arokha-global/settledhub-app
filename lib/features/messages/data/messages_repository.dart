@@ -55,6 +55,16 @@ class MessagesRepository {
 
   Future<void> markRead(String threadId) => _client.patch(ApiEndpoints.threadRead(threadId));
 
+  /// Blocks or unblocks the other person in this conversation.
+  Future<void> setBlocked(String threadId, bool blocked) =>
+      blocked ? _client.post(ApiEndpoints.threadBlock(threadId)) : _client.delete(ApiEndpoints.threadBlock(threadId));
+
+  Future<void> report(String threadId, String messageId, MessageReportReason reason, {String details = ''}) =>
+      _client.post(
+        ApiEndpoints.messageReport(threadId, messageId),
+        data: {'reason': reason.name, if (details.trim().isNotEmpty) 'details': details.trim()},
+      );
+
   Future<int> unreadCount() async =>
       J.integer(J.map(J.unwrap(await _client.get(ApiEndpoints.messagesUnread)))['count']);
 }

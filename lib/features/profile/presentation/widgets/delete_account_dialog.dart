@@ -76,8 +76,15 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'This permanently removes your account and everything linked to it: your profile, '
-              'listings, saved items and notifications. It cannot be undone.',
+              'This permanently deletes your account, profile, listings, saved items, CVs and '
+              'notifications. It cannot be undone.',
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Messages you’ve sent, bookings, applications, enquiries and reported problems are kept '
+              'as records for the other people involved. To ask for those to be erased too, email '
+              'info@settledhub.com.',
+              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
             Text('Type $kDeleteConfirmWord to confirm', style: theme.textTheme.bodySmall),

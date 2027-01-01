@@ -18,19 +18,34 @@ enum MessageModule {
   final String label;
   final String path;
 
-  static MessageModule? fromKey(String? key) => values.where((m) => m.key == key).firstOrNull;
+  static MessageModule? fromKey(String? key) =>
+      values.where((m) => m.key == key).firstOrNull;
 
   String listingPath(String id) => '$path/${Uri.encodeComponent(id)}';
 }
 
 const int kMaxMessageLength = 2000;
+const int kMaxReportDetails = 1000;
 const int kMessagePageSize = 30;
 const int kThreadPageSize = 20;
 const Duration kMessagesPoll = Duration(seconds: 15);
 
+/// Backend MESSAGE_REPORT_REASONS.
+enum MessageReportReason {
+  spam('Spam'),
+  scam('Scam or fraud'),
+  harassment('Harassment or threats'),
+  inappropriate('Inappropriate content'),
+  other('Something else');
+
+  const MessageReportReason(this.label);
+  final String label;
+}
+
 String? messageBodyError(String body) {
   if (body.trim().isEmpty) return 'Write a message first.';
-  if (body.length > kMaxMessageLength) return 'Messages can be up to $kMaxMessageLength characters.';
+  if (body.length > kMaxMessageLength)
+    return 'Messages can be up to $kMaxMessageLength characters.';
   return null;
 }
 
@@ -63,6 +78,7 @@ class MessageThread extends Equatable {
     this.lastMessagePreview = '',
     this.lastMessageMine = false,
     this.unreadCount = 0,
+    this.blockedByMe = false,
   });
 
   factory MessageThread.fromJson(Map<String, dynamic> j) {
@@ -76,9 +92,11 @@ class MessageThread extends Equatable {
       otherName: J.str(other['name'], 'SettledHub member'),
       otherAvatar: J.strOrNull(other['avatar']),
       lastMessagePreview: J.str(j['lastMessagePreview']),
-      lastMessageAt: J.date(j['lastMessageAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      lastMessageAt:
+          J.date(j['lastMessageAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
       lastMessageMine: J.boolean(j['lastMessageMine']),
       unreadCount: J.integer(j['unreadCount']),
+      blockedByMe: J.boolean(j['blockedByMe']),
     );
   }
 
@@ -93,9 +111,18 @@ class MessageThread extends Equatable {
   final bool lastMessageMine;
   final int unreadCount;
 
-  String? get listingPath => module == null || subjectId == null ? null : module!.listingPath(subjectId!);
+  /// I blocked the other person, so neither of us can send messages.
+  final bool blockedByMe;
 
-  MessageThread read() => MessageThread(
+  String? get listingPath => module == null || subjectId == null
+      ? null
+      : module!.listingPath(subjectId!);
+
+  MessageThread read() => _copy(unreadCount: 0);
+
+  MessageThread withBlocked(bool blocked) => _copy(blockedByMe: blocked);
+
+  MessageThread _copy({int? unreadCount, bool? blockedByMe}) => MessageThread(
     id: id,
     module: module,
     subjectId: subjectId,
@@ -105,10 +132,19 @@ class MessageThread extends Equatable {
     lastMessagePreview: lastMessagePreview,
     lastMessageAt: lastMessageAt,
     lastMessageMine: lastMessageMine,
+    unreadCount: unreadCount ?? this.unreadCount,
+    blockedByMe: blockedByMe ?? this.blockedByMe,
   );
 
   @override
-  List<Object?> get props => [id, lastMessageAt, lastMessagePreview, unreadCount, lastMessageMine];
+  List<Object?> get props => [
+    id,
+    lastMessageAt,
+    lastMessagePreview,
+    unreadCount,
+    lastMessageMine,
+    blockedByMe,
+  ];
 }
 
 enum SendStatus { sent, sending, failed }
@@ -138,7 +174,13 @@ class ChatMessage extends Equatable {
 
   bool get isLocal => status != SendStatus.sent;
 
-  ChatMessage withStatus(SendStatus s) => ChatMessage(id: id, body: body, createdAt: createdAt, mine: mine, status: s);
+  ChatMessage withStatus(SendStatus s) => ChatMessage(
+    id: id,
+    body: body,
+    createdAt: createdAt,
+    mine: mine,
+    status: s,
+  );
 
   @override
   List<Object?> get props => [id, body, createdAt, mine, status];
@@ -157,7 +199,9 @@ String formatThreadTime(DateTime d, [DateTime? now]) {
   final v = d.toLocal();
   final n = (now ?? DateTime.now()).toLocal();
   if (_sameDay(v, n)) return DateFormat('HH:mm').format(v);
-  return v.year == n.year ? DateFormat('d MMM').format(v) : DateFormat('d MMM yyyy').format(v);
+  return v.year == n.year
+      ? DateFormat('d MMM').format(v)
+      : DateFormat('d MMM yyyy').format(v);
 }
 
 String formatDayDivider(DateTime d, [DateTime? now]) {
@@ -168,4 +212,5 @@ String formatDayDivider(DateTime d, [DateTime? now]) {
   return DateFormat('d MMM yyyy').format(v);
 }
 
-bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;

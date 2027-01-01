@@ -42,12 +42,21 @@ class InboxState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [threads, loading, loadingMore, hasMore, page, error];
+  List<Object?> get props => [
+    threads,
+    loading,
+    loadingMore,
+    hasMore,
+    page,
+    error,
+  ];
 }
 
 /// Conversation list (website: ConversationList + MessagesInbox).
 class InboxCubit extends Cubit<InboxState> {
-  InboxCubit({MessagesRepository? repository}) : _repo = repository ?? MessagesRepository(), super(const InboxState());
+  InboxCubit({MessagesRepository? repository})
+    : _repo = repository ?? MessagesRepository(),
+      super(const InboxState());
 
   final MessagesRepository _repo;
   int _request = 0;
@@ -60,8 +69,11 @@ class InboxCubit extends Cubit<InboxState> {
       final page = await _repo.threads();
       if (id != _request || isClosed) return;
       final fresh = {for (final t in page.items) t.id};
-      final older = state.page > 1 ? state.threads.where((t) => !fresh.contains(t.id)) : const <MessageThread>[];
-      final merged = [...page.items, ...older]..sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
+      final older = state.page > 1
+          ? state.threads.where((t) => !fresh.contains(t.id))
+          : const <MessageThread>[];
+      final merged = [...page.items, ...older]
+        ..sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
       emit(
         state.copyWith(
           threads: merged,
@@ -73,7 +85,12 @@ class InboxCubit extends Cubit<InboxState> {
     } catch (_) {
       if (id != _request || isClosed) return;
       if (quiet && state.threads.isNotEmpty) return;
-      emit(state.copyWith(loading: false, error: 'We couldn’t load your conversations.'));
+      emit(
+        state.copyWith(
+          loading: false,
+          error: 'We couldn’t load your conversations.',
+        ),
+      );
     }
   }
 
@@ -87,7 +104,10 @@ class InboxCubit extends Cubit<InboxState> {
       final known = {for (final t in state.threads) t.id};
       emit(
         state.copyWith(
-          threads: [...state.threads, ...page.items.where((t) => !known.contains(t.id))],
+          threads: [
+            ...state.threads,
+            ...page.items.where((t) => !known.contains(t.id)),
+          ],
           page: next,
           hasMore: page.hasMore,
           loadingMore: false,
@@ -100,8 +120,11 @@ class InboxCubit extends Cubit<InboxState> {
     }
   }
 
-  void markedRead(String threadId) =>
-      emit(state.copyWith(threads: [for (final t in state.threads) t.id == threadId ? t.read() : t]));
+  void markedRead(String threadId) => emit(
+    state.copyWith(
+      threads: [for (final t in state.threads) t.id == threadId ? t.read() : t],
+    ),
+  );
 }
 
 // ----- Thread -----------------------------------------------------------------
@@ -151,26 +174,45 @@ class ThreadState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [thread, messages, loading, loadingOlder, hasMore, error, notice];
+  List<Object?> get props => [
+    thread,
+    messages,
+    loading,
+    loadingOlder,
+    hasMore,
+    error,
+    notice,
+  ];
 }
 
 /// One conversation (website: ThreadView and its chat reducer).
 class ThreadCubit extends Cubit<ThreadState> {
-  ThreadCubit(this.threadId, {MessagesRepository? repository, DateTime Function()? clock})
-    : _repo = repository ?? MessagesRepository(),
-      _clock = clock ?? DateTime.now,
-      super(const ThreadState());
+  ThreadCubit(
+    this.threadId, {
+    MessagesRepository? repository,
+    DateTime Function()? clock,
+  }) : _repo = repository ?? MessagesRepository(),
+       _clock = clock ?? DateTime.now,
+       super(const ThreadState());
 
   final String threadId;
   final MessagesRepository _repo;
   final DateTime Function() _clock;
   int _localSeq = 0;
 
-  List<ChatMessage> get _confirmed => state.messages.where((m) => !m.isLocal).toList();
-  List<ChatMessage> get _pending => state.messages.where((m) => m.isLocal).toList();
+  List<ChatMessage> get _confirmed =>
+      state.messages.where((m) => !m.isLocal).toList();
+  List<ChatMessage> get _pending =>
+      state.messages.where((m) => m.isLocal).toList();
 
-  static List<ChatMessage> _merge(Iterable<ChatMessage> a, Iterable<ChatMessage> b) {
-    final byId = <String, ChatMessage>{for (final m in a) m.id: m, for (final m in b) m.id: m};
+  static List<ChatMessage> _merge(
+    Iterable<ChatMessage> a,
+    Iterable<ChatMessage> b,
+  ) {
+    final byId = <String, ChatMessage>{
+      for (final m in a) m.id: m,
+      for (final m in b) m.id: m,
+    };
     return byId.values.toList()..sort((x, y) {
       final c = x.createdAt.compareTo(y.createdAt);
       return c != 0 ? c : x.id.compareTo(y.id);
@@ -181,7 +223,10 @@ class ThreadCubit extends Cubit<ThreadState> {
   Future<bool> load() async {
     emit(state.copyWith(loading: true, clearError: true));
     try {
-      final results = await Future.wait([_repo.thread(threadId), _repo.messages(threadId)]);
+      final results = await Future.wait([
+        _repo.thread(threadId),
+        _repo.messages(threadId),
+      ]);
       if (isClosed) return false;
       final thread = results[0] as MessageThread;
       final page = results[1] as MessagesPage<ChatMessage>;
@@ -247,7 +292,12 @@ class ThreadCubit extends Cubit<ThreadState> {
       );
     } catch (_) {
       if (!isClosed) {
-        emit(state.copyWith(loadingOlder: false, notice: 'We couldn’t load older messages. Please try again.'));
+        emit(
+          state.copyWith(
+            loadingOlder: false,
+            notice: 'We couldn’t load older messages. Please try again.',
+          ),
+        );
       }
     }
   }
@@ -272,7 +322,47 @@ class ThreadCubit extends Cubit<ThreadState> {
     await _deliver(m);
   }
 
-  void discard(String localId) => emit(state.copyWith(messages: state.messages.where((m) => m.id != localId).toList()));
+  Future<void> report(
+    String messageId,
+    MessageReportReason reason,
+    String details,
+  ) => _repo.report(threadId, messageId, reason, details: details);
+
+  /// Blocks or unblocks the other person; the notice says how it went.
+  Future<void> setBlocked(bool blocked) async {
+    final t = state.thread;
+    if (t == null) return;
+    try {
+      await _repo.setBlocked(threadId, blocked);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          thread: (state.thread ?? t).withBlocked(blocked),
+          notice: blocked
+              ? 'You’ve blocked ${t.otherName}.'
+              : 'You’ve unblocked ${t.otherName}.',
+        ),
+      );
+    } catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          notice: sendErrorMessage(
+            e,
+            blocked
+                ? 'We couldn’t block this person. Please try again.'
+                : 'We couldn’t unblock this person. Please try again.',
+          ),
+        ),
+      );
+    }
+  }
+
+  void discard(String localId) => emit(
+    state.copyWith(
+      messages: state.messages.where((m) => m.id != localId).toList(),
+    ),
+  );
 
   Future<void> _deliver(ChatMessage local) async {
     try {
@@ -290,19 +380,31 @@ class ThreadCubit extends Cubit<ThreadState> {
     } catch (e) {
       if (isClosed) return;
       _replace(local.id, local.withStatus(SendStatus.failed));
-      emit(state.copyWith(notice: sendErrorMessage(e, 'Your message wasn’t sent. Use Retry to try again.')));
+      emit(
+        state.copyWith(
+          notice: sendErrorMessage(
+            e,
+            'Your message wasn’t sent. Use Retry to try again.',
+          ),
+        ),
+      );
     }
   }
 
-  void _replace(String id, ChatMessage m) =>
-      emit(state.copyWith(messages: [for (final x in state.messages) x.id == id ? m : x]));
+  void _replace(String id, ChatMessage m) => emit(
+    state.copyWith(
+      messages: [for (final x in state.messages) x.id == id ? m : x],
+    ),
+  );
 }
 
 // ----- Unread badge -----------------------------------------------------------
 
 /// Unread message count for the Dashboard tab badge (website: navbar badge).
 class UnreadMessagesCubit extends Cubit<int> {
-  UnreadMessagesCubit({MessagesRepository? repository}) : _repo = repository ?? MessagesRepository(), super(0);
+  UnreadMessagesCubit({MessagesRepository? repository})
+    : _repo = repository ?? MessagesRepository(),
+      super(0);
 
   final MessagesRepository _repo;
 

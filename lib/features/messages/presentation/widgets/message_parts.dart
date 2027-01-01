@@ -10,7 +10,12 @@ import '../../data/messages_models.dart';
 import '../../data/messages_repository.dart';
 
 class ParticipantAvatar extends StatelessWidget {
-  const ParticipantAvatar({super.key, required this.name, this.url, this.radius = 22});
+  const ParticipantAvatar({
+    super.key,
+    required this.name,
+    this.url,
+    this.radius = 22,
+  });
 
   final String name;
   final String? url;
@@ -42,10 +47,17 @@ class ModuleBadge extends StatelessWidget {
     final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(color: c.surfaceMuted, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(
+        color: c.surfaceMuted,
+        borderRadius: BorderRadius.circular(99),
+      ),
       child: Text(
         module.label,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c.textSecondary),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: c.textSecondary,
+        ),
       ),
     );
   }
@@ -77,7 +89,8 @@ class MessageOwnerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthBloc>().state;
     final me = auth is AuthAuthenticated ? auth.user.id : null;
-    if (me != null && ownerId != null && me == ownerId) return const SizedBox.shrink();
+    if (me != null && ownerId != null && me == ownerId)
+      return const SizedBox.shrink();
     return OutlinedButton.icon(
       icon: const Icon(Icons.chat_bubble_outline, size: 18),
       label: Text(label),
@@ -156,10 +169,13 @@ class _MessageOwnerSheetState extends State<_MessageOwnerSheet> {
       Navigator.of(context).pop();
       widget.messenger.showSnackBar(
         SnackBar(
-          content: const Text('Message sent. You’ll get a notification when they reply.'),
+          content: const Text(
+            'Message sent. You’ll get a notification when they reply.',
+          ),
           action: SnackBarAction(
             label: 'Open conversation',
-            onPressed: () => widget.router.push(RouteNames.messageThreadPath(threadId)),
+            onPressed: () =>
+                widget.router.push(RouteNames.messageThreadPath(threadId)),
           ),
         ),
       );
@@ -167,7 +183,10 @@ class _MessageOwnerSheetState extends State<_MessageOwnerSheet> {
       if (mounted) {
         setState(() {
           _sending = false;
-          _error = sendErrorMessage(e, 'We couldn’t send your message. Please try again.');
+          _error = sendErrorMessage(
+            e,
+            'We couldn’t send your message. Please try again.',
+          );
         });
       }
     }
@@ -178,7 +197,12 @@ class _MessageOwnerSheetState extends State<_MessageOwnerSheet> {
     final theme = Theme.of(context);
     final c = context.colors;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        20 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,11 +216,17 @@ class _MessageOwnerSheetState extends State<_MessageOwnerSheet> {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: c.surfaceMuted, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+              color: c.surfaceMuted,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('About this listing', style: TextStyle(fontSize: 12, color: c.textTertiary)),
+                Text(
+                  'About this listing',
+                  style: TextStyle(fontSize: 12, color: c.textTertiary),
+                ),
                 const SizedBox(height: 2),
                 Text(widget.listingTitle, style: theme.textTheme.titleSmall),
               ],
@@ -212,10 +242,16 @@ class _MessageOwnerSheetState extends State<_MessageOwnerSheet> {
             maxLength: kMaxMessageLength,
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: 'Introduce yourself and ask your question.', errorText: _error),
+            decoration: InputDecoration(
+              hintText: 'Introduce yourself and ask your question.',
+              errorText: _error,
+            ),
           ),
           const SizedBox(height: 8),
-          FilledButton(onPressed: _sending ? null : _send, child: Text(_sending ? 'Sending…' : 'Send message')),
+          FilledButton(
+            onPressed: _sending ? null : _send,
+            child: Text(_sending ? 'Sending…' : 'Send message'),
+          ),
         ],
       ),
     );

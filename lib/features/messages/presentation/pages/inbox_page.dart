@@ -16,8 +16,10 @@ class InboxPage extends StatelessWidget {
   final InboxCubit? cubit;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => (cubit ?? InboxCubit())..load(), child: const _InboxView());
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => (cubit ?? InboxCubit())..load(),
+    child: const _InboxView(),
+  );
 }
 
 class _InboxView extends StatelessWidget {
@@ -38,7 +40,8 @@ class _InboxView extends StatelessWidget {
         builder: (context, s) {
           final cubit = context.read<InboxCubit>();
           if (s.loading) return const AppListSkeleton(count: 6, height: 72);
-          if (s.error != null) return AppErrorView(message: s.error!, onRetry: cubit.load);
+          if (s.error != null)
+            return AppErrorView(message: s.error!, onRetry: cubit.load);
           if (s.threads.isEmpty) {
             return AppEmptyView(
               icon: Icons.chat_bubble_outline,
@@ -67,14 +70,21 @@ class _InboxView extends StatelessWidget {
                           : () async {
                               final error = await cubit.loadMore();
                               if (error != null && context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+                                ScaffoldMessenger.of(
+                                  context,
+                                ).showSnackBar(SnackBar(content: Text(error)));
                               }
                             },
-                      child: Text(s.loadingMore ? 'Loading…' : 'Load more conversations'),
+                      child: Text(
+                        s.loadingMore ? 'Loading…' : 'Load more conversations',
+                      ),
                     ),
                   );
                 }
-                return _ThreadTile(thread: s.threads[i], onTap: () => _open(context, s.threads[i]));
+                return _ThreadTile(
+                  thread: s.threads[i],
+                  onTap: () => _open(context, s.threads[i]),
+                );
               },
             ),
           );
@@ -95,9 +105,13 @@ class _ThreadTile extends StatelessWidget {
     final t = thread;
     final c = context.colors;
     final unread = t.unreadCount > 0;
-    final preview = t.lastMessagePreview.isEmpty
+    final preview = t.blockedByMe
+        ? 'You’ve blocked this person'
+        : t.lastMessagePreview.isEmpty
         ? 'No messages yet'
-        : (t.lastMessageMine ? 'You: ${t.lastMessagePreview}' : t.lastMessagePreview);
+        : (t.lastMessageMine
+              ? 'You: ${t.lastMessagePreview}'
+              : t.lastMessagePreview);
     return Semantics(
       label: unread ? '${t.unreadCount} unread' : null,
       child: ListTile(
@@ -111,13 +125,18 @@ class _ThreadTile extends StatelessWidget {
                 t.otherName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: unread ? FontWeight.w800 : FontWeight.w700),
+                style: TextStyle(
+                  fontWeight: unread ? FontWeight.w800 : FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(width: 8),
             Text(
               formatThreadTime(t.lastMessageAt),
-              style: TextStyle(fontSize: 12, color: unread ? c.primary : c.textTertiary),
+              style: TextStyle(
+                fontSize: 12,
+                color: unread ? c.primary : c.textTertiary,
+              ),
             ),
           ],
         ),
@@ -127,7 +146,10 @@ class _ThreadTile extends StatelessWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                if (t.module != null) ...[ModuleBadge(module: t.module!), const SizedBox(width: 6)],
+                if (t.module != null) ...[
+                  ModuleBadge(module: t.module!),
+                  const SizedBox(width: 6),
+                ],
                 Expanded(
                   child: Text(
                     t.subjectTitle,
@@ -155,11 +177,21 @@ class _ThreadTile extends StatelessWidget {
                 if (unread)
                   Container(
                     margin: const EdgeInsets.only(left: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(99)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.primary,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
                     child: Text(
                       '${t.unreadCount}',
-                      style: TextStyle(color: c.onPrimary, fontSize: 11, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        color: c.onPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
               ],

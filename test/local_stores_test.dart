@@ -32,7 +32,7 @@ Map<String, dynamic> _json() => {
       'title': 'Welcome',
       'discount': '10%',
       'code': 'welcome10',
-      'expiry': '2026-12-31T00:00:00.000Z',
+      'expiry': '2099-12-31T00:00:00.000Z',
       'terms': 'One per student',
     },
     {'title': 'Old', 'discount': '5%', 'code': 'OLD5', 'expiry': '2026-01-01T00:00:00.000Z'},
@@ -53,7 +53,7 @@ void main() {
       expect(s.websiteUri.toString(), 'https://spice.example');
       expect(s.websiteLabel, 'spice.example');
       expect(s.promotions.first.code, 'WELCOME10', reason: 'schema uppercases codes');
-      expect(s.promotions.first.expiry, DateTime(2026, 12, 31));
+      expect(s.promotions.first.expiry, DateTime(2099, 12, 31));
       expect(s.promotions.first.terms, 'One per student');
       expect(s.acceptsStudentDiscount, isTrue);
       expect(s.directionsUri!.queryParameters['query'], 'Spice Bazaar, 12 High St, Leeds, LS1 1AA');

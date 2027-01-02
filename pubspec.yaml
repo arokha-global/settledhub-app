@@ -2,7 +2,7 @@ name: settledhub_app
 description: "SettledHub: accommodation, jobs and everyday help for students settling in the UK."
 publish_to: 'none'
 
-version: 0.1.1+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.11.1

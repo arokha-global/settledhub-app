@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/accommodation/data/models/accommodation_model.dart';
+import '../../features/accommodation/data/models/partner_home.dart';
 import '../../features/accommodation/presentation/pages/accommodation_detail_page.dart';
 import '../../features/accommodation/presentation/pages/accommodation_list_page.dart';
+import '../../features/accommodation/presentation/pages/partner_home_page.dart';
 import '../../features/advisory/data/models/adviser.dart';
 import '../../features/advisory/presentation/pages/adviser_detail_page.dart';
 import '../../features/advisory/presentation/pages/advisers_page.dart';
@@ -140,6 +142,16 @@ GoRouter createRouter(AuthBloc auth, PublicSettingsCubit settings) => GoRouter(
                 path: RouteNames.accommodation,
                 builder: (_, _) => const AccommodationListPage(),
                 routes: [
+                  GoRoute(
+                    path: 'partner/:id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (_, s) => PartnerHomePage(
+                      id: int.tryParse(s.pathParameters['id']!) ?? 0,
+                      location: s.uri.queryParameters['location'] ?? 'london',
+                      page: int.tryParse(s.uri.queryParameters['page'] ?? '') ?? 1,
+                      preview: s.extra is PartnerHome ? s.extra as PartnerHome : null,
+                    ),
+                  ),
                   GoRoute(
                     path: ':id',
                     parentNavigatorKey: rootNavigatorKey,

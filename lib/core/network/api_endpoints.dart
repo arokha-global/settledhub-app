@@ -34,6 +34,9 @@ class ApiEndpoints {
   static const String accommodation = '/v1/accommodation';
   static String accommodationById(String id) => '/v1/accommodation/$id';
   static String accommodationEnquiry(String id) => '/v1/accommodation/$id/enquiry';
+  static const String partnerHomes = '/v1/amber/inventories';
+  static String partnerHome(int id) => '/v1/amber/inventories/$id';
+  static const String partnerLeads = '/v1/amber/leads';
 
   // ----- Jobs (cursor pagination) ------------------------------------------
   static const String jobs = '/v1/jobs';

@@ -29,7 +29,8 @@ bool isWebOnlyPath(String path) {
   if (s.isEmpty) return false;
   switch (s.first) {
     case 'accommodation':
-      return s.length > 1 && s[1] == 'partner';
+      // Partner homes open in the app by number: /accommodation/partner/2051.
+      return s.length > 1 && s[1] == 'partner' && (s.length != 3 || int.tryParse(s[2]) == null);
     case 'car-rentals':
       return s.length > 1 && s[1] == 'new-listing';
     case 'blog':

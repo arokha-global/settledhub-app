@@ -98,7 +98,12 @@ class _AccommodationDetailPageState extends State<AccommodationDetailPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => EnquirySheet(listing: item, user: user, repository: _repo),
+      builder: (_) => EnquirySheet(
+        title: item.title,
+        availableFrom: item.availableFrom,
+        user: user,
+        onSend: (request) => _repo.enquire(item.id, request),
+      ),
     );
     if (sent == true && mounted) {
       ScaffoldMessenger.of(

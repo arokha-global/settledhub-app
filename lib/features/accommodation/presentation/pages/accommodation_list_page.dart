@@ -107,13 +107,13 @@ class _AccommodationListViewState extends State<_AccommodationListView> {
                   ],
                 ),
               ),
-              if (!state.loading && state.error == null)
+              if (!state.loading && !state.isEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '${state.total} ${state.total == 1 ? 'place' : 'places'} available',
+                      _countLabel(state),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -126,12 +126,25 @@ class _AccommodationListViewState extends State<_AccommodationListView> {
     );
   }
 
+  String _countLabel(AccommodationListState state) {
+    final n = state.total + state.visiblePartners.length;
+    return '$n${state.showsTail ? '+' : ''} ${n == 1 ? 'place' : 'places'} available';
+  }
+
+  /// Filters can leave a page too short to scroll, so ask for the next one directly.
+  void _fillScreen(AccommodationListCubit cubit, AccommodationListState state) {
+    if (!state.showsTail || state.loading || state.loadingMore || state.loadingPartners) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients && _scroll.position.extentAfter < 600) cubit.loadMore();
+    });
+  }
+
   Widget _body(BuildContext context, AccommodationListState state, AccommodationListCubit cubit) {
-    if (state.loading && state.items.isEmpty) return const AppListSkeleton();
-    if (state.error != null && state.items.isEmpty) {
+    if ((state.loading || state.loadingPartners) && state.isEmpty) return const AppListSkeleton();
+    if (state.error != null && state.isEmpty) {
       return AppErrorView(message: state.error!, onRetry: cubit.load);
     }
-    if (state.items.isEmpty) {
+    if (state.isEmpty && !state.showsTail) {
       return AppEmptyView(
         icon: Icons.search_off,
         title: 'No places match',
@@ -148,19 +161,32 @@ class _AccommodationListViewState extends State<_AccommodationListView> {
               ),
       );
     }
+    final own = state.items.length;
+    final partners = state.visiblePartners;
+    final count = own + partners.length;
+    final hasTail = state.showsTail || state.partnersFailed;
+    _fillScreen(cubit, state);
     return RefreshIndicator(
       onRefresh: cubit.load,
       child: ListView.separated(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: state.items.length + (state.hasMore ? 1 : 0),
+        itemCount: count + (hasTail ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 16),
         itemBuilder: (context, i) {
-          if (i >= state.items.length) {
+          if (i >= count) {
+            if (!state.showsTail) return _PartnersFailed(onRetry: cubit.retryPartners);
             return const Padding(
               padding: EdgeInsets.all(16),
               child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (i >= own) {
+            final home = partners[i - own];
+            return PartnerHomeCard(
+              home: home,
+              onTap: () => context.push(RouteNames.partnerHomePath(home.id, home.browseLocation, home.browsePage), extra: home),
             );
           }
           final item = state.items[i];
@@ -172,6 +198,19 @@ class _AccommodationListViewState extends State<_AccommodationListView> {
       ),
     );
   }
+}
+
+class _PartnersFailed extends StatelessWidget {
+  const _PartnersFailed({required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text('Some partner homes could not be loaded.', style: Theme.of(context).textTheme.bodyMedium),
+      TextButton(onPressed: onRetry, child: const Text('Try again')),
+    ],
+  );
 }
 
 class _FilterSheet extends StatefulWidget {

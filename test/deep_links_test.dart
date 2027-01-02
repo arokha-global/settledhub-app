@@ -28,6 +28,7 @@ void main() {
     }
     for (final p in [
       '/accommodation',
+      '/accommodation/partner/2051',
       '/accommodation/abc',
       '/car-rentals/abc',
       '/blog/my-post',

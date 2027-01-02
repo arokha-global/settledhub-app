@@ -1,0 +1,62 @@
+name: Unsigned release bundle
+
+# Builds the Play bundle without the upload key. Sign the result locally;
+# the key never goes to GitHub.
+on:
+  push:
+    branches: [build/internal-test-bundle]
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build
+        run: >-
+          flutter build appbundle --release
+          --dart-define=ENV=production
+          --dart-define=API_BASE_URL=https://settledhub.com/api
+          --dart-define=GOOGLE_WEB_CLIENT_ID=649985390332-3oa5bl6e8aa1agrqfs4cnpqeue2u00bf.apps.googleusercontent.com
+
+      - name: Remove the debug signature and split out native symbols
+        run: |
+          mkdir -p out symbols
+          cp build/app/outputs/bundle/release/app-release.aab out/settledhub-unsigned.aab
+          ls -l out
+          unzip -q out/settledhub-unsigned.aab 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/*' -d symbols || true
+          zip -q -d out/settledhub-unsigned.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+          zip -q -d out/settledhub-unsigned.aab 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/*' || true
+          ls -l out
+          cd out && sha256sum settledhub-unsigned.aab | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: settledhub-unsigned-aab
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-debug-symbols
+          path: symbols/
+          if-no-files-found: ignore
+          retention-days: 7

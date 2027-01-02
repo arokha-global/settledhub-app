@@ -59,6 +59,10 @@ class RouteNames {
   static const String airportPickupRequest = '/airport-pickup/request';
 
   static String accommodationDetailPath(String id) => '/accommodation/$id';
+  static String partnerHomePath(int id, String location, int page) => Uri(
+    path: '/accommodation/partner/$id',
+    queryParameters: {'location': location, 'page': '$page'},
+  ).toString();
   static String jobDetailPath(String id) => '/jobs/$id';
   static String jobApplyPath(String id) => '/jobs/$id/apply';
   static String marketplaceDetailPath(String id) => '/marketplace/$id';

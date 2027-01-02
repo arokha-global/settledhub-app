@@ -9,6 +9,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../data/messages_models.dart';
 import '../cubit/messages_cubits.dart';
 import '../widgets/message_parts.dart';
+import '../widgets/message_safety.dart';
 
 /// One conversation (website: ThreadView): day dividers, load older, safety
 /// tip, composer with retry, and a 15-second refresh while it is open.
@@ -102,6 +103,18 @@ class _ThreadPageState extends State<ThreadPage> with WidgetsBindingObserver {
               actions: [
                 if (t?.listingPath != null)
                   TextButton(onPressed: () => context.push(t!.listingPath!), child: const Text('View listing')),
+                if (t != null)
+                  PopupMenuButton<bool>(
+                    tooltip: 'More options',
+                    onSelected: (block) =>
+                        block ? confirmBlock(context, _cubit, t.otherName) : _cubit.setBlocked(false),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        value: !t.blockedByMe,
+                        child: Text(t.blockedByMe ? 'Unblock ${t.otherName}' : 'Block ${t.otherName}'),
+                      ),
+                    ],
+                  ),
               ],
             ),
             body: s.loading
@@ -112,7 +125,10 @@ class _ThreadPageState extends State<ThreadPage> with WidgetsBindingObserver {
                     children: [
                       const _SafetyTip(),
                       Expanded(child: _MessageList(state: s)),
-                      _Composer(onSend: _cubit.send),
+                      if (t?.blockedByMe ?? false)
+                        BlockedNotice(name: t!.otherName, onUnblock: () => _cubit.setBlocked(false))
+                      else
+                        _Composer(onSend: _cubit.send),
                     ],
                   ),
           );
@@ -249,9 +265,25 @@ class _Bubble extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               switch (m.status) {
-                SendStatus.sent => Text(
-                  formatMessageTime(m.createdAt),
-                  style: TextStyle(fontSize: 11, color: c.textTertiary),
+                SendStatus.sent => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(formatMessageTime(m.createdAt), style: TextStyle(fontSize: 11, color: c.textTertiary)),
+                    if (!m.mine)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.textTertiary,
+                          textStyle: const TextStyle(fontSize: 11),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: () => showReportMessageSheet(
+                          context,
+                          message: m,
+                          onSubmit: (reason, details) => cubit.report(m.id, reason, details),
+                        ),
+                        child: const Text('Report'),
+                      ),
+                  ],
                 ),
                 SendStatus.sending => Text('Sending…', style: TextStyle(fontSize: 11, color: c.textTertiary)),
                 SendStatus.failed => Row(

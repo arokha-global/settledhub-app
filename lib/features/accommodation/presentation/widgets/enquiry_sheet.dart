@@ -5,16 +5,21 @@ import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../auth/domain/entities/user_entity.dart';
-import '../../data/models/accommodation_model.dart';
 import '../../data/repositories/accommodation_repository.dart';
 
-/// Enquiry form (POST /v1/accommodation/:id/enquiry). Pops `true` when sent.
+/// Enquiry form. [onSend] posts it; pops `true` when sent.
 class EnquirySheet extends StatefulWidget {
-  const EnquirySheet({super.key, required this.listing, required this.user, required this.repository});
+  const EnquirySheet({super.key, required this.title, required this.user, required this.onSend, this.availableFrom, this.room});
 
-  final Accommodation listing;
+  final String title;
+
+  /// Suggested move-in date when it is still ahead.
+  final DateTime? availableFrom;
+
+  /// The room type asked about, if any.
+  final String? room;
   final UserEntity user;
-  final AccommodationRepository repository;
+  final Future<void> Function(EnquiryRequest request) onSend;
 
   @override
   State<EnquirySheet> createState() => _EnquirySheetState();
@@ -34,7 +39,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
   @override
   void initState() {
     super.initState();
-    final available = widget.listing.availableFrom;
+    final available = widget.availableFrom;
     if (available != null && available.isAfter(DateTime.now())) _moveIn = available;
   }
 
@@ -71,8 +76,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
       _error = null;
     });
     try {
-      await widget.repository.enquire(
-        widget.listing.id,
+      await widget.onSend(
         EnquiryRequest(
           fullName: _name.text,
           email: _email.text,
@@ -103,7 +107,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
             children: [
               Text('Enquire about this place', style: theme.textTheme.titleLarge),
               const SizedBox(height: 4),
-              Text(widget.listing.title, style: theme.textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text([widget.title, ?widget.room].join(' · '), style: theme.textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 20),
               if (_error != null)
                 Padding(
